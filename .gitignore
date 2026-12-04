@@ -13,3 +13,6 @@ $RECYCLE.BIN/
 # Local settings (private paths)
 .env
 .run/
+
+# Release notes written by the release workflow
+RELEASE_NOTES.md

@@ -43,6 +43,11 @@ jobs:
       - name: Tag the merge commit
         run: git tag "${{ steps.version.outputs.tag }}"
 
+      - name: Write the release notes
+        env:
+          NOTES: ${{ github.event.pull_request.body }}
+        run: printf '%s\n' "${NOTES:-Maintenance release.}" > RELEASE_NOTES.md
+
       - name: Build the package
         uses: BigWigsMods/packager@v2
         with:
@@ -53,10 +58,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.version.outputs.tag }}
           SHA: ${{ github.event.pull_request.merge_commit_sha }}
-          NOTES: ${{ github.event.pull_request.body }}
         run: |
-          printf '%s\n' "${NOTES:-Maintenance release.}" > "$RUNNER_TEMP/notes.md"
           gh release create "$TAG" .release/*.zip \
             --target "$SHA" \
             --title "$TAG" \
-            --notes-file "$RUNNER_TEMP/notes.md"
+            --notes-file RELEASE_NOTES.md
