@@ -24,3 +24,10 @@ Barks speaks English by default and ships with French. A translation has two par
 - `Lines/<locale>.lua`: the lines themselves. They are not a translation of the English ones: write lines that sound natural in your language, with its own references. The format is described at the top of `Lines/Lines.lua`.
 
 Add both files to `Barks.toc`, after the English ones. A language without its own lines uses the English lines.
+
+## Releases
+
+Every pull request merged into `master` publishes a GitHub release; pushing directly to `master` publishes nothing.
+
+- **Version**: computed from the last tag. Label the pull request `major` or `minor` to choose the bump; without a label, it is a patch. The version in `Barks.toc` is filled in when packaging, so it is never edited by hand.
+- **Release notes**: the pull request description, published as is. Write it for players, describing what changes for them rather than how it was done; the pull request template gives the sections.

@@ -21,4 +21,8 @@ rm -rf "$TARGET"
 mkdir -p "$TARGET"
 cp -r "$ROOT"/Barks.toc "$ROOT"/*.lua "$ROOT"/Lines "$ROOT"/Locales "$ROOT"/LICENSE "$TARGET"/
 
+# The release packager fills in the version; a working copy is named after its last tag
+VERSION="$(git -C "$ROOT" describe --tags --always --dirty 2>/dev/null || echo dev)"
+sed -i "s/@project-version@/$VERSION/" "$TARGET/Barks.toc"
+
 echo "Barks deployed."

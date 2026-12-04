@@ -3,7 +3,7 @@
 ## Notes: Your character speaks up on their own: battle cries, thanks for buffs, blessings and healing words, chosen for their class and race.
 ## Notes-frFR: Votre personnage prend la parole de lui-même : cris de guerre, remerciements, bénédictions et mots de soin, selon sa classe et sa race.
 ## Author: RomainDel
-## Version: 0.1.0
+## Version: @project-version@
 ## Category: Roleplay
 ## Category-frFR: Jeu de rôle
 ## IconTexture: Interface\Icons\Ability_Warrior_RallyingCry
