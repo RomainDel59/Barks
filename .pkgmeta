@@ -1,0 +1,4 @@
+package-as: Barks
+
+ignore:
+  - README.md

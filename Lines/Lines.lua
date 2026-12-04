@@ -1,0 +1,79 @@
+-- Registry of the built-in lines.
+--
+-- Each language file calls ns.RegisterLines(locale, data). For every category,
+-- `data` holds:
+--   common = { "text", ... }   lines anyone may say
+--   fun    = { "text", ... }   pop-culture references, which the player can turn off
+--   { class = "PALADIN", "text", ... }                    lines for one class
+--   { race = "NightElf", "text", ... }                    lines for one race
+--   { class = "PRIEST", race = { "Human", "Dwarf" }, ... } both must match
+--   { faction = "Horde", "text", ... }                    lines for one faction
+-- `class`, `race` and `faction` take a single token or a list of tokens.
+--
+-- data.emotes has the same shape. In it, a `tokens` list names built-in
+-- emotes (as used by DoEmote, for example "ROAR"), and plain strings are
+-- custom emotes, written after the character's name ("raises a weapon.").
+--
+-- In any text, %t stands for the target's name and %n for the player's name.
+
+local _, ns = ...
+
+ns.lineData = {}
+
+function ns.RegisterLines(locale, data)
+    ns.lineData[locale] = data
+end
+
+local function Copy(group, entry)
+    entry.class = group.class
+    entry.race = group.race
+    entry.faction = group.faction
+    return entry
+end
+
+-- Turns one category of a language file into a flat list of entries:
+-- { text = "...", class = ..., race = ..., faction = ..., fun = true }
+-- or, for built-in emotes, { token = "ROAR", ... }.
+local function Flatten(category)
+    local entries = {}
+    if not category then return entries end
+    for _, text in ipairs(category.common or {}) do
+        entries[#entries + 1] = { text = text }
+    end
+    for _, text in ipairs(category.fun or {}) do
+        entries[#entries + 1] = { text = text, fun = true }
+    end
+    for _, token in ipairs(category.tokens or {}) do
+        entries[#entries + 1] = { token = token }
+    end
+    for _, group in ipairs(category) do
+        for _, text in ipairs(group) do
+            entries[#entries + 1] = Copy(group, { text = text })
+        end
+        for _, token in ipairs(group.tokens or {}) do
+            entries[#entries + 1] = Copy(group, { token = token })
+        end
+    end
+    return entries
+end
+
+local cache = {}
+
+local function ActiveData()
+    return ns.lineData[GetLocale()] or ns.lineData.enUS
+end
+
+function ns.BuiltinLines(category)
+    local key = "lines:" .. category
+    if not cache[key] then cache[key] = Flatten(ActiveData()[category]) end
+    return cache[key]
+end
+
+function ns.BuiltinEmotes(category)
+    local key = "emotes:" .. category
+    if not cache[key] then
+        local emotes = ActiveData().emotes or {}
+        cache[key] = Flatten(emotes[category])
+    end
+    return cache[key]
+end

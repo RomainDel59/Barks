@@ -1,0 +1,26 @@
+## Interface: 16001
+## Title: Barks
+## Notes: Your character speaks up on their own: battle cries, thanks for buffs, blessings and healing words, chosen for their class and race.
+## Notes-frFR: Votre personnage prend la parole de lui-même : cris de guerre, remerciements, bénédictions et mots de soin, selon sa classe et sa race.
+## Author: RomainDel
+## Version: 0.1.0
+## Category: Roleplay
+## Category-frFR: Jeu de rôle
+## IconTexture: Interface\Icons\Ability_Warrior_RallyingCry
+## SavedVariables: BarksDB
+## X-License: GPL-3.0-or-later
+
+Locales\enUS.lua
+Locales\frFR.lua
+
+Core.lua
+
+Lines\Lines.lua
+Lines\enUS.lua
+Lines\frFR.lua
+
+Picker.lua
+Speech.lua
+Triggers.lua
+Options.lua
+Commands.lua
