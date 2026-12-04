@@ -5,3 +5,5 @@ ignore:
   - CONTRIBUTING.md
   - deploy.sh
   - .env.example
+  - AGENTS.md
+  - CLAUDE.md
