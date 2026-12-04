@@ -2,3 +2,6 @@ package-as: Barks
 
 ignore:
   - README.md
+  - CONTRIBUTING.md
+  - deploy.sh
+  - .env.example

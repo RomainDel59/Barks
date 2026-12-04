@@ -1,0 +1,26 @@
+# Contributing to Barks
+
+## Deploying to the game
+
+`deploy.sh` copies the addon into the game's `Interface/AddOns` folder. It needs a Bash shell (Git Bash on Windows).
+
+1. Copy `.env.example` to `.env`.
+2. Set `WOW_ADDONS_DIR` in `.env` to the `Interface/AddOns` folder of your game installation. `.env` is ignored by git, so your local path stays private.
+3. Run `./deploy.sh`, then type `/reload` in the game.
+
+The script replaces the `Barks` folder in `Interface/AddOns` with the addon files: `Barks.toc`, the Lua files, `Lines/`, `Locales/` and `LICENSE`.
+
+Instead of deploying after each change, you can also link your working copy into the game folder, for example on Windows (as administrator):
+
+```
+mklink /D "<game folder>\Interface\AddOns\Barks" "<working copy>"
+```
+
+## Translating Barks
+
+Barks speaks English by default and ships with French. A translation has two parts:
+
+- `Locales/<locale>.lua`: the interface (options, messages, help). Copy `Locales/frFR.lua`, change the locale code on its first line and translate the strings. A string left out falls back to English.
+- `Lines/<locale>.lua`: the lines themselves. They are not a translation of the English ones: write lines that sound natural in your language, with its own references. The format is described at the top of `Lines/Lines.lua`.
+
+Add both files to `Barks.toc`, after the English ones. A language without its own lines uses the English lines.

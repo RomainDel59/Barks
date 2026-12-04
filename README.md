@@ -43,12 +43,6 @@ Outside instances, the game only lets an addon `/say` or `/yell` from inside a k
 
 Copy the `Barks` folder into `Interface/AddOns` in your game folder, then restart the game or type `/reload`.
 
-To develop Barks, link your working copy into the game folder instead of copying it, for example on Windows (as administrator):
-
-```
-mklink /D "<game folder>\Interface\AddOns\Barks" "<working copy>"
-```
-
 ## Options
 
 Open them with `/barks`, or from the game menu: *Options > AddOns > Barks*.
@@ -81,14 +75,9 @@ Examples:
 Class tokens: `WARRIOR`, `PALADIN`, `HUNTER`, `ROGUE`, `PRIEST`, `SHAMAN`, `MAGE`, `WARLOCK`, `DRUID`.
 Race tokens: `Human`, `Dwarf`, `NightElf`, `Gnome`, `Orc`, `Scourge` (Forsaken), `Tauren`, `Troll`.
 
-## Translating Barks
+## Contributing
 
-Barks speaks English by default and ships with French. A translation has two parts:
-
-- `Locales/<locale>.lua`: the interface (options, messages, help). Copy `Locales/frFR.lua`, change the locale code on its first line and translate the strings. A string left out falls back to English.
-- `Lines/<locale>.lua`: the lines themselves. They are not a translation of the English ones: write lines that sound natural in your language, with its own references. The format is described at the top of `Lines/Lines.lua`.
-
-Add both files to `Barks.toc`, after the English ones. A language without its own lines uses the English lines.
+To deploy a working copy to the game or to translate Barks into your language, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
