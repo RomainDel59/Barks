@@ -48,15 +48,20 @@ local function IsLore(entry)
     return entry.class ~= nil or entry.race ~= nil or entry.faction ~= nil
 end
 
+-- A part of a line between braces names the target and can be left out:
+-- "Thank you{, %t}." is said "Thank you, Arthas." or "Thank you.".
+-- A line that names the target outside braces cannot be said without it.
 local function NeedsTarget(entry)
-    return entry.text and entry.text:find("%t", 1, true) ~= nil
+    return entry.text and entry.text:gsub("%b{}", ""):find("%t", 1, true) ~= nil
 end
 
--- Replaces %t and %n. Names are escaped so that a "%" in them cannot be read
--- as a pattern.
+-- Replaces %t and %n, keeping the parts between braces only when there is a
+-- target to name. Names are escaped so that a "%" in them cannot be read as
+-- a pattern.
 function ns.Fill(text, targetName)
     local function escape(s) return (s:gsub("%%", "%%%%")) end
     local playerName = UnitName("player") or ""
+    text = text:gsub("%b{}", function(part) return targetName and part:sub(2, -2) or "" end)
     text = text:gsub("%%n", escape(playerName))
     if targetName then text = text:gsub("%%t", escape(targetName)) end
     return text
@@ -85,8 +90,10 @@ local function PickFresh(category, pool)
 end
 
 -- Returns the text of a line for `category`, ready to send, or nil when no
--- line fits. Lines that mention the target are left out when there is none.
+-- line fits. The target is named only if the player chose so; lines that
+-- cannot be said without naming it are then left out.
 function ns.PickLine(category, targetName)
+    if not ns.db.nameTarget then targetName = nil end
     local who = ns.Player()
     local lore, common = {}, {}
     local function Consider(entry)

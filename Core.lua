@@ -20,6 +20,7 @@ local DEFAULTS = {
     enabled = true,
     useDefaults = true,
     fun = true,
+    nameTarget = true,   -- say the target's name in lines; emotes always name it
     loreRatio = 60,      -- percent
     thankGroup = false,
     categories = {

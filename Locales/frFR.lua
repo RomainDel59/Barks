@@ -33,6 +33,8 @@ L.USE_DEFAULTS = "Utiliser les répliques fournies"
 L.USE_DEFAULTS_TIP = "Désactivez pour n'entendre que les répliques que vous avez ajoutées."
 L.FUN = "Inclure les références et clins d'œil"
 L.FUN_TIP = "Des répliques comme « Vous ne passerez pas ! » ou « Leeroy Jenkins ! ». Désactivez pour un jeu de rôle strict."
+L.NAME_TARGET = "Nommer la cible dans mes répliques"
+L.NAME_TARGET_TIP = "Désactivez pour ne jamais dire le nom du joueur à qui vous parlez ni de votre ennemi. Les emotes nomment toujours leur cible."
 L.THANK_GROUP = "Remercier aussi les membres de mon groupe"
 L.THANK_GROUP_TIP = "Les membres d'un groupe s'améliorent sans cesse. Par défaut, seuls les inconnus sont remerciés."
 L.LORE_RATIO = "Répliques de lore"
@@ -79,7 +81,7 @@ L.HELP = {
     "/barks on | off - activer ou désactiver Barks",
     "/barks test <catégorie> - aperçu de quelques répliques, pour vous seul",
     "/barks say <catégorie> - dire une réplique maintenant (fonctionne dans une macro)",
-    "/barks add <catégorie> [class=X] [race=Y] [faction=Z] <texte> - ajouter votre réplique (%t = la cible, %n = votre nom)",
+    "/barks add <catégorie> [class=X] [race=Y] [faction=Z] <texte> - ajouter votre réplique (%t = la cible, %n = votre nom, {...} = partie omise quand la cible n'est pas nommée)",
     "/barks list <catégorie> - lister vos répliques",
     "/barks remove <catégorie> <numéro> - retirer une de vos répliques",
     "/barks spells - lister les sorts connus de Barks",

@@ -15,6 +15,12 @@
 -- custom emotes, written after the character's name ("raises a weapon.").
 --
 -- In any text, %t stands for the target's name and %n for the player's name.
+-- In a line, the part that names the target goes between braces, so that the
+-- line can still be said when the player chose not to name the target:
+-- "Thank you{, %t}." is said "Thank you, Arthas." or "Thank you.". What is
+-- left must read as a whole sentence; a line that cannot do without the name
+-- keeps %t outside braces, and is left out when the target is not named.
+-- Emotes always name their target and need no braces.
 
 local _, ns = ...
 

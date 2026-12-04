@@ -163,6 +163,7 @@ function ns.CreateOptions()
     GlobalCheck(L.ENABLE, nil, "enabled")
     GlobalCheck(L.USE_DEFAULTS, L.USE_DEFAULTS_TIP, "useDefaults")
     GlobalCheck(L.FUN, L.FUN_TIP, "fun")
+    GlobalCheck(L.NAME_TARGET, L.NAME_TARGET_TIP, "nameTarget")
     GlobalCheck(L.THANK_GROUP, L.THANK_GROUP_TIP, "thankGroup")
 
     local ratioLabel = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")

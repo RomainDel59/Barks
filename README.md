@@ -62,13 +62,13 @@ Open them with `/barks`, or from the game menu: *Options > AddOns > Barks*.
 | `/barks learn <blessing\|heal\|ignore> <spell name>` | Tell Barks what a spell is |
 | `/barks forget <spell name>` | Forget what Barks knows about a spell |
 
-Categories are `battlecry`, `thanks`, `blessing` and `heal`. In a line, `%t` stands for the target's name and `%n` for yours.
+Categories are `battlecry`, `thanks`, `blessing` and `heal`. In a line, `%t` stands for the target's name and `%n` for yours. If you choose in the options not to name your target, the part of a line between braces is left out: `Thank you{, %t}.` is then said `Thank you.`, and a line with `%t` outside braces is not said at all.
 
 Examples:
 
 ```
 /barks add battlecry class=PALADIN For Northshire!
-/barks add thanks race=Dwarf,Gnome Ye're a true friend of Ironforge, %t!
+/barks add thanks race=Dwarf,Gnome Ye're a true friend of Ironforge{, %t}!
 /barks learn ignore Battle Shout
 ```
 

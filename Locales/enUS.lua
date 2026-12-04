@@ -34,6 +34,8 @@ L.USE_DEFAULTS = "Use the built-in lines"
 L.USE_DEFAULTS_TIP = "Turn off to hear only the lines you added yourself."
 L.FUN = "Include pop-culture references"
 L.FUN_TIP = "Lines such as \"You shall not pass!\" or \"Leeroy Jenkins!\". Turn off for strict roleplay."
+L.NAME_TARGET = "Name the target in my lines"
+L.NAME_TARGET_TIP = "Turn off to never say the name of the player you speak to or of your enemy. Emotes still name their target."
 L.THANK_GROUP = "Also thank members of my group"
 L.THANK_GROUP_TIP = "Group members buff each other all the time. By default, only strangers are thanked."
 L.LORE_RATIO = "Lore lines"
@@ -80,7 +82,7 @@ L.HELP = {
     "/barks on | off - turn Barks on or off",
     "/barks test <category> - preview a few lines, for you only",
     "/barks say <category> - speak a line now (works in macros)",
-    "/barks add <category> [class=X] [race=Y] [faction=Z] <text> - add your own line (%t = target, %n = your name)",
+    "/barks add <category> [class=X] [race=Y] [faction=Z] <text> - add your own line (%t = target, %n = your name, {...} = part left out when the target is not named)",
     "/barks list <category> - list your own lines",
     "/barks remove <category> <number> - remove one of your lines",
     "/barks spells - list the spells Barks knows",
