@@ -673,6 +673,8 @@ ns.RegisterLines("enUS", {
                 "raises a weapon to the sky.",
                 "lets out a fierce cry.",
                 "readies for battle.",
+                "bares their teeth{ at %t}.",
+                "draws a weapon with a grim smile.",
             },
             { class = "PALADIN", "raises a hand wreathed in light." },
             { class = { "MAGE", "WARLOCK" }, "gathers power, eyes blazing." },
@@ -680,23 +682,29 @@ ns.RegisterLines("enUS", {
         thanks = {
             tokens = { "THANK", "BOW" },
             common = {
-                "nods gratefully to %t.",
-                "thanks %t with a smile.",
+                "nods gratefully{ to %t}.",
+                "smiles{ at %t} in thanks.",
+                "places a hand over their heart.",
+                "bows slightly in gratitude.",
             },
         },
         blessing = {
             tokens = { "SALUTE", "BOW" },
             common = {
                 "lays a hand on %t's shoulder.",
-                "nods to %t.",
+                "nods{ to %t}.",
+                "murmurs a quiet blessing{ over %t}.",
+                "traces a sign of protection in the air.",
             },
-            { class = { "PALADIN", "PRIEST" }, "bows their head in prayer for %t." },
+            { class = { "PALADIN", "PRIEST" }, "bows their head in prayer{ for %t}." },
         },
         heal = {
             tokens = { "NOD" },
             common = {
                 "tends to %t's wounds.",
                 "steadies %t.",
+                "murmurs soothing words{ to %t}.",
+                "lets out a breath of relief.",
             },
         },
     },

@@ -29,7 +29,19 @@ local DEFAULTS = {
         blessing = { enabled = true, chance = 50, channel = "SAY", emote = false, cooldown = 30 },
         heal = { enabled = true, chance = 20, channel = "SAY", emote = false, cooldown = 30 },
     },
-    custom = { battlecry = {}, thanks = {}, blessing = {}, heal = {} },
+    custom = { battlecry = {}, thanks = {}, blessing = {}, heal = {} },          -- the player's own lines
+    customEmotes = { battlecry = {}, thanks = {}, blessing = {}, heal = {} },    -- the player's own emotes
+    -- Built-in reactions the player removed, by text (or "token:" .. token)
+    removed = {
+        battlecry = { lines = {}, emotes = {} }, thanks = { lines = {}, emotes = {} },
+        blessing = { lines = {}, emotes = {} }, heal = { lines = {}, emotes = {} },
+    },
+    -- Kinds whose built-in reactions the player removed altogether, later ones included
+    builtinOff = {
+        battlecry = { lines = false, emotes = false }, thanks = { lines = false, emotes = false },
+        blessing = { lines = false, emotes = false }, heal = { lines = false, emotes = false },
+    },
+    window = {},         -- position and size of the reactions window
     learned = {},        -- spell name -> "blessing" | "heal", learned from the combat log
     overrides = {},      -- spell name -> "blessing" | "heal" | "ignore", set by the player
 }

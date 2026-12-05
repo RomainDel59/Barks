@@ -31,6 +31,22 @@ A night elf priest prays to Elune, a Forsaken one does not pray to the Light any
 
 Barks avoids repeating a line it said recently.
 
+### Your own reactions
+
+The reactions window (`/barks reactions`, or the *Reactions...* button in the options) lists every line and emote of each category, built-in ones included. There you can:
+
+- add your own lines and emotes, tied to one or several classes, races or factions, and mark a line as a pop-culture reference;
+- change any reaction, or remove the ones you do not like; a changed built-in reaction becomes one of your own;
+- remove every built-in reaction of a list to keep only yours, or restore them.
+
+What you change is saved for good. Built-in reactions added by later versions of Barks still reach you, unless you removed every built-in reaction of that list.
+
+Emotes are either written, shown after your name like `/e`, or one of the game's emotes, like `/bow`, which always faces your target.
+
+### Naming your target
+
+An option chooses whether your lines and written emotes say your target's name. When it is off, the part of a reaction between braces is left out: `Thank you{, %t}.` is then said `Thank you.`, and a reaction with `%t` outside braces is not used at all. Game emotes always face their target.
+
 ### No spell lists
 
 Barks does not need to know your spells. Any harmful spell or auto-attack opens a fight. Whether a friendly spell is a blessing or a heal, Barks learns from the combat log the first time you cast it: a spell that heals is a heal, a spell that only applies a buff is a blessing. You can correct it with `/barks learn`.
@@ -45,7 +61,7 @@ Copy the `Barks` folder into `Interface/AddOns` in your game folder, then restar
 
 ## Options
 
-Open them with `/barks`, or from the game menu: *Options > AddOns > Barks*.
+Open them with `/barks`, or from the game menu: *Options > AddOns > Barks*. The *Reactions...* button opens the reactions window.
 
 ## Commands
 
@@ -55,25 +71,31 @@ Open them with `/barks`, or from the game menu: *Options > AddOns > Barks*.
 | `/barks on`, `/barks off` | Turn Barks on or off |
 | `/barks test <category>` | Preview a few lines in your chat window, for you only |
 | `/barks say <category>` | Say a line now; works in macros |
-| `/barks add <category> [class=X] [race=Y] [faction=Z] <text>` | Add your own line |
+| `/barks reactions` | Open the reactions window |
+| `/barks add <category> [class=X] [race=Y] [faction=Z] [ref=yes] <text>` | Add your own line; `ref=yes` marks it as a pop-culture reference |
 | `/barks list <category>` | List your own lines |
 | `/barks remove <category> <number>` | Remove one of your lines |
+| `/barks emote add <category> [class=X] [race=Y] [faction=Z] <text>` | Add your own written emote |
+| `/barks emote add <category> [class=X] [race=Y] [faction=Z] token=<emote>` | Add one of the game's emotes, such as `token=BOW` |
+| `/barks emote list <category>`, `/barks emote remove <category> <number>` | List or remove your own emotes |
 | `/barks spells` | List the spells Barks knows |
 | `/barks learn <blessing\|heal\|ignore> <spell name>` | Tell Barks what a spell is |
 | `/barks forget <spell name>` | Forget what Barks knows about a spell |
 
-Categories are `battlecry`, `thanks`, `blessing` and `heal`. In a line, `%t` stands for the target's name and `%n` for yours. If you choose in the options not to name your target, the part of a line between braces is left out: `Thank you{, %t}.` is then said `Thank you.`, and a line with `%t` outside braces is not said at all.
+Categories are `battlecry`, `thanks`, `blessing` and `heal`. In a reaction, `%t` stands for the target's name and `%n` for yours; put the part that names the target between braces, as explained in *Naming your target*.
 
 Examples:
 
 ```
 /barks add battlecry class=PALADIN For Northshire!
 /barks add thanks race=Dwarf,Gnome Ye're a true friend of Ironforge{, %t}!
+/barks emote add heal class=PRIEST murmurs a prayer{ for %t}.
 /barks learn ignore Battle Shout
 ```
 
 Class tokens: `WARRIOR`, `PALADIN`, `HUNTER`, `ROGUE`, `PRIEST`, `SHAMAN`, `MAGE`, `WARLOCK`, `DRUID`.
-Race tokens: `Human`, `Dwarf`, `NightElf`, `Gnome`, `Orc`, `Scourge` (Forsaken), `Tauren`, `Troll`.
+Race tokens: `Human`, `Dwarf`, `NightElf`, `Gnome`, `Draenei`, `Orc`, `Scourge` (Forsaken), `Tauren`, `Troll`, `BloodElf`.
+Game emote tokens: `APPLAUD`, `BOW`, `CHARGE`, `CHEER`, `CLAP`, `FLEX`, `GLARE`, `GREET`, `HAIL`, `KNEEL`, `NOD`, `PRAY`, `ROAR`, `SALUTE`, `SMILE`, `THANK`, `WAVE`.
 
 ## Contributing
 

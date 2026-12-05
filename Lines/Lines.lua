@@ -20,7 +20,8 @@
 -- "Thank you{, %t}." is said "Thank you, Arthas." or "Thank you.". What is
 -- left must read as a whole sentence; a line that cannot do without the name
 -- keeps %t outside braces, and is left out when the target is not named.
--- Emotes always name their target and need no braces.
+-- Written emotes follow the same rule. Game emotes (tokens) always face the
+-- target, as they do when the player types them.
 
 local _, ns = ...
 

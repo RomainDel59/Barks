@@ -148,11 +148,18 @@ function ns.CreateOptions()
 
     local subtitle = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
     subtitle:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -8)
-    subtitle:SetWidth(620)
+    subtitle:SetWidth(420)
     subtitle:SetJustifyH("LEFT")
     subtitle:SetText(L.OPTIONS_SUBTITLE)
 
-    local y = -64
+    local editor = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+    editor:SetSize(190, 24)
+    editor:SetPoint("TOPRIGHT", -16, -14)
+    editor:SetText(L.OPEN_EDITOR)
+    editor:SetScript("OnClick", function() ns.OpenEditor() end)
+    Tooltip(editor, L.OPEN_EDITOR_TIP)
+
+    local y = -78
     local function GlobalCheck(label, tip, key)
         local box = CheckBox(panel, label, tip,
             function() return ns.db[key] end,

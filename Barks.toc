@@ -19,8 +19,11 @@ Lines\Lines.lua
 Lines\enUS.lua
 Lines\frFR.lua
 
+Reactions.lua
 Picker.lua
 Speech.lua
 Triggers.lua
+Widgets.lua
+Editor.lua
 Options.lua
 Commands.lua

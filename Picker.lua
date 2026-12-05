@@ -101,10 +101,7 @@ function ns.PickLine(category, targetName)
         if NeedsTarget(entry) and not targetName then return end
         if IsLore(entry) then lore[#lore + 1] = entry else common[#common + 1] = entry end
     end
-    if ns.db.useDefaults then
-        for _, entry in ipairs(ns.BuiltinLines(category)) do Consider(entry) end
-    end
-    for _, entry in ipairs(ns.db.custom[category] or {}) do Consider(entry) end
+    for _, entry in ipairs(ns.ActiveEntries(category, "lines")) do Consider(entry) end
 
     local pool = Choose(lore, common, ns.db.loreRatio * math.min(1, #lore / LORE_FULL_POOL))
     if #pool == 0 then return nil end
@@ -118,12 +115,15 @@ function ns.PickLine(category, targetName)
     return ns.Fill(PickFresh(category, pool).text, targetName)
 end
 
--- Returns an emote for `category`: either { token = "ROAR" } for a built-in
--- emote, or { text = "..." } for a custom one, or nil.
+-- Returns an emote for `category`: either { token = "ROAR" } for a game
+-- emote, or { text = "..." } for a written one, or nil. Game emotes always
+-- face the target, as when the player types them; written emotes name it
+-- only if the player chose so, like lines.
 function ns.PickEmote(category, targetName)
+    if not ns.db.nameTarget then targetName = nil end
     local who = ns.Player()
     local pool = {}
-    for _, entry in ipairs(ns.BuiltinEmotes(category)) do
+    for _, entry in ipairs(ns.ActiveEntries(category, "emotes")) do
         if ns.Eligible(entry, who) and (targetName or not NeedsTarget(entry)) then
             pool[#pool + 1] = entry
         end
