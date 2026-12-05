@@ -9,6 +9,7 @@
 --   { class = "PRIEST", race = { "Human", "Dwarf" }, ... } both must match
 --   { faction = "Horde", "text", ... }                    lines for one faction
 -- `class`, `race` and `faction` take a single token or a list of tokens.
+--   { class = "PALADIN", fun = true, "text", ... }        references for one class
 --
 -- data.emotes has the same shape. In it, a `tokens` list names built-in
 -- emotes (as used by DoEmote, for example "ROAR"), and plain strings are
@@ -35,6 +36,7 @@ local function Copy(group, entry)
     entry.class = group.class
     entry.race = group.race
     entry.faction = group.faction
+    entry.fun = group.fun
     return entry
 end
 
