@@ -111,6 +111,16 @@ function ns.IsHarmful(spellID)
     return name and IsHarmfulSpell and IsHarmfulSpell(name) and true or false
 end
 
+-- Whether the spell can be cast on someone else: spells that only affect
+-- the caster, such as seals, have no range. True when the client cannot tell.
+function ns.HasRange(spellID)
+    local hasRange = (C_Spell and C_Spell.SpellHasRange) or SpellHasRange
+    if not hasRange then return true end
+    local ok, result = pcall(hasRange, spellID)
+    if not ok or result == nil then return true end
+    return result and true or false
+end
+
 function ns.IsCurrent(spellID)
     if C_Spell and C_Spell.IsCurrentSpell then return C_Spell.IsCurrentSpell(spellID) and true or false end
     return IsCurrentSpell and IsCurrentSpell(spellID) and true or false

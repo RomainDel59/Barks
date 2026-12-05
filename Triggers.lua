@@ -12,7 +12,8 @@
 -- buff from the player on it is a blessing.
 --
 -- In combat or in instances, the game may hand addons some values as secrets,
--- which cannot be read: Barks then treats them as unknown.
+-- which cannot be read, or refuse to show them at all: Barks then treats them
+-- as unknown.
 
 local _, ns = ...
 local Log = ns.Log
@@ -62,12 +63,22 @@ local function Learn(spellName, kind)
     end
 end
 
+-- Reads an aura with `get`, a C_UnitAuras function. When auras are secret,
+-- these functions raise an error instead of returning: the aura then reads as
+-- hidden, and the first return value is false.
+local function ReadAura(get, ...)
+    local ok, aura = pcall(get, ...)
+    if not ok then return false end
+    return true, aura
+end
+
 -- Whether `unit` carries a buff of `spellID` cast by the player, or nil when
 -- the game keeps it secret.
 local function HasMyBuff(unit, spellID)
     if not (C_UnitAuras and C_UnitAuras.GetAuraDataByIndex) then return nil end
     for i = 1, 255 do
-        local aura = C_UnitAuras.GetAuraDataByIndex(unit, i, "HELPFUL|PLAYER")
+        local readable, aura = ReadAura(C_UnitAuras.GetAuraDataByIndex, unit, i, "HELPFUL|PLAYER")
+        if not readable then return nil end
         if not aura then return false end
         local id = NotSecret(aura.spellId)
         if id == nil then return nil end
@@ -190,6 +201,17 @@ local function OnUseAction(slot, unit)
         if not fightCried then Log.Debug("Offensive action: %s", tostring(ns.SpellName(spellID))) end
         OnOffensiveAction(spellID, unit)
     elseif ns.IsHelpful(spellID) then
+        if not ns.HasRange(spellID) then
+            -- A spell that only affects the player, such as a seal: neither a
+            -- blessing nor a heal for someone else. Older versions could learn
+            -- one as a blessing, which is forgotten here.
+            local spellName = ns.SpellName(spellID)
+            if spellName and ns.db.learned[spellName] then
+                ns.db.learned[spellName] = nil
+                Log.Info("Forgot %s: it only affects you", spellName)
+            end
+            return
+        end
         WatchCast(spellID, unit)
         if not ns.db.enabled then return end
         Log.Debug("Friendly action: %s", tostring(ns.SpellName(spellID)))
@@ -236,14 +258,30 @@ local function OnBuffReceived(aura)
     end
 end
 
+-- The list `info[key]` of a UNIT_AURA event, or an empty one when the game
+-- keeps it secret.
+local function AuraList(info, key)
+    local list = NotSecret(info[key])
+    return type(list) == "table" and list or {}
+end
+
 ns.On("UNIT_AURA", function(unit, info)
-    if unit ~= "player" or not ns.db or type(info) ~= "table" or info.isFullUpdate then return end
-    for _, aura in ipairs(info.addedAuras or {}) do OnBuffReceived(aura) end
+    if unit ~= "player" or not ns.db or type(info) ~= "table" then return end
+    local full = info.isFullUpdate
+    -- A secret flag means the game hides what changed: nothing to read.
+    if full ~= nil and NotSecret(full) == nil then return end
+    if full then return end
+    for _, aura in ipairs(AuraList(info, "addedAuras")) do
+        if type(NotSecret(aura)) == "table" then OnBuffReceived(aura) end
+    end
     -- A buff renewed by its caster counts too, as it did not end in between.
     if C_UnitAuras and C_UnitAuras.GetAuraDataByAuraInstanceID then
-        for _, id in ipairs(info.updatedAuraInstanceIDs or {}) do
-            local aura = C_UnitAuras.GetAuraDataByAuraInstanceID("player", id)
-            if aura then OnBuffReceived(aura) end
+        for _, id in ipairs(AuraList(info, "updatedAuraInstanceIDs")) do
+            id = NotSecret(id)
+            if id then
+                local readable, aura = ReadAura(C_UnitAuras.GetAuraDataByAuraInstanceID, "player", id)
+                if readable and type(NotSecret(aura)) == "table" then OnBuffReceived(aura) end
+            end
         end
     end
 end)
