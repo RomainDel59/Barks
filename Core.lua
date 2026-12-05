@@ -103,16 +103,26 @@ function ns.SpellName(spellID)
     return (GetSpellInfo(spellID))
 end
 
+-- Wrappers below read what the game says about the player's spells. In
+-- combat, the game may keep any of it secret: a secret answer reads as nil,
+-- the same as a client that does not know.
+local NotSecret = ns.NotSecret
+
+-- Whether the game says yes: a true answer that is not secret.
+local function Yes(answer)
+    return NotSecret(answer) and true or false
+end
+
 function ns.IsHelpful(spellID)
-    if C_Spell and C_Spell.IsSpellHelpful then return C_Spell.IsSpellHelpful(spellID) and true or false end
+    if C_Spell and C_Spell.IsSpellHelpful then return Yes(C_Spell.IsSpellHelpful(spellID)) end
     local name = ns.SpellName(spellID)
-    return name and IsHelpfulSpell and IsHelpfulSpell(name) and true or false
+    return name and IsHelpfulSpell and Yes(IsHelpfulSpell(name)) or false
 end
 
 function ns.IsHarmful(spellID)
-    if C_Spell and C_Spell.IsSpellHarmful then return C_Spell.IsSpellHarmful(spellID) and true or false end
+    if C_Spell and C_Spell.IsSpellHarmful then return Yes(C_Spell.IsSpellHarmful(spellID)) end
     local name = ns.SpellName(spellID)
-    return name and IsHarmfulSpell and IsHarmfulSpell(name) and true or false
+    return name and IsHarmfulSpell and Yes(IsHarmfulSpell(name)) or false
 end
 
 -- Whether the spell can be cast on someone else: spells that only affect
@@ -121,40 +131,49 @@ function ns.HasRange(spellID)
     local hasRange = (C_Spell and C_Spell.SpellHasRange) or SpellHasRange
     if not hasRange then return true end
     local ok, result = pcall(hasRange, spellID)
-    if not ok or result == nil then return true end
+    if not ok then return true end
+    result = NotSecret(result)
+    if result == nil then return true end
     return result and true or false
 end
 
 function ns.IsCurrent(spellID)
-    if C_Spell and C_Spell.IsCurrentSpell then return C_Spell.IsCurrentSpell(spellID) and true or false end
-    return IsCurrentSpell and IsCurrentSpell(spellID) and true or false
+    if C_Spell and C_Spell.IsCurrentSpell then return Yes(C_Spell.IsCurrentSpell(spellID)) end
+    return IsCurrentSpell and Yes(IsCurrentSpell(spellID)) or false
 end
 
 -- Returns the start time and duration of the spell's cooldown (or of the
--- global cooldown it triggered).
+-- global cooldown it triggered), or nil when the game keeps them secret.
 function ns.Cooldown(spellID)
+    local start, duration
     if C_Spell and C_Spell.GetSpellCooldown then
         local info = C_Spell.GetSpellCooldown(spellID)
-        if info then return info.startTime or 0, info.duration or 0 end
-        return 0, 0
+        if not info then return 0, 0 end
+        start, duration = info.startTime, info.duration
+    else
+        start, duration = GetSpellCooldown(spellID)
     end
-    local start, duration = GetSpellCooldown(spellID)
+    if (start ~= nil and NotSecret(start) == nil) or (duration ~= nil and NotSecret(duration) == nil) then
+        return nil
+    end
     return start or 0, duration or 0
 end
 
 -- Whether pressing a button for this spell has just started it: it is being
 -- cast, it is queued or toggled on, or its cooldown started this instant.
 -- A press that failed (out of range, not enough mana, still on cooldown)
--- matches none of these.
+-- matches none of these. When the game keeps the answer secret, the spell
+-- counts as not started, so that nothing is said for a cast that failed.
 function ns.JustCast(spellID)
     if ns.IsCurrent(spellID) then return true end
     local name = ns.SpellName(spellID)
     if name then
-        local casting = UnitCastingInfo("player")
-        local channeling = UnitChannelInfo("player")
+        local casting = NotSecret(UnitCastingInfo("player"))
+        local channeling = NotSecret(UnitChannelInfo("player"))
         if casting == name or channeling == name then return true end
     end
     local start, duration = ns.Cooldown(spellID)
+    if not start then return false end
     return duration > 0 and (GetTime() - start) < 0.3
 end
 
