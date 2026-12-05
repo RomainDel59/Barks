@@ -10,11 +10,13 @@ L.CAT_battlecry = "Cris de guerre"
 L.CAT_thanks = "Remerciements"
 L.CAT_blessing = "Bénédictions"
 L.CAT_heal = "Soins"
+L.CAT_welcome = "Politesse"
 
 L.CAT_DESC_battlecry = "À la première attaque d'un combat."
 L.CAT_DESC_thanks = "Quand un autre joueur vous améliore."
 L.CAT_DESC_blessing = "Quand vous améliorez un autre joueur."
 L.CAT_DESC_heal = "Quand vous soignez un autre joueur."
+L.CAT_DESC_welcome = "Quand un joueur que vous venez d'aider vous remercie."
 
 -- Chat channels
 L.CHANNEL_SAY = "Dire"
@@ -196,6 +198,7 @@ L.EMOTE_SALUTE = "Saluer militairement"
 L.EMOTE_SMILE = "Sourire"
 L.EMOTE_THANK = "Remercier"
 L.EMOTE_WAVE = "Faire signe de la main"
+L.EMOTE_WELCOME = "Souhaiter la bienvenue"
 
 L.HELP = {
     "/barks - ouvrir les options",
@@ -212,5 +215,5 @@ L.HELP = {
     "/barks forget <nom du sort> - oublier ce que Barks sait d'un sort",
     "/barks log [nombre | clear] - afficher les dernières entrées du journal, ou le vider",
     "/barks debug - activer ou désactiver le mode debug : chaque décision est affichée et gardée dans le journal",
-    "Catégories : battlecry (cri), thanks (merci), blessing (bénédiction), heal (soin)",
+    "Catégories : battlecry (cri), thanks (merci), blessing (bénédiction), heal (soin), welcome (politesse)",
 }

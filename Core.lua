@@ -7,7 +7,7 @@ local L = ns.L
 
 ns.ADDON_NAME = addonName
 
-ns.CATEGORIES = { "battlecry", "thanks", "blessing", "heal" }
+ns.CATEGORIES = { "battlecry", "thanks", "blessing", "heal", "welcome" }
 
 -- Channels each category may use. Whispering only makes sense when there is a
 -- player to whisper to, so battle cries cannot be whispered.
@@ -16,6 +16,7 @@ ns.CHANNELS = {
     thanks = { "SAY", "WHISPER" },
     blessing = { "SAY", "WHISPER" },
     heal = { "SAY", "WHISPER" },
+    welcome = { "SAY", "WHISPER" },
 }
 
 local DEFAULTS = {
@@ -30,18 +31,21 @@ local DEFAULTS = {
         thanks = { enabled = true, chance = 100, channel = "SAY", emote = false, cooldown = 10 },
         blessing = { enabled = true, chance = 50, channel = "SAY", emote = false, cooldown = 30 },
         heal = { enabled = true, chance = 20, channel = "SAY", emote = false, cooldown = 30 },
+        welcome = { enabled = true, chance = 100, channel = "SAY", emote = false, cooldown = 10 },
     },
-    custom = { battlecry = {}, thanks = {}, blessing = {}, heal = {} },          -- the player's own lines
-    customEmotes = { battlecry = {}, thanks = {}, blessing = {}, heal = {} },    -- the player's own emotes
+    custom = { battlecry = {}, thanks = {}, blessing = {}, heal = {}, welcome = {} },        -- the player's own lines
+    customEmotes = { battlecry = {}, thanks = {}, blessing = {}, heal = {}, welcome = {} },  -- the player's own emotes
     -- Built-in reactions the player removed, by text (or "token:" .. token)
     removed = {
         battlecry = { lines = {}, emotes = {} }, thanks = { lines = {}, emotes = {} },
         blessing = { lines = {}, emotes = {} }, heal = { lines = {}, emotes = {} },
+        welcome = { lines = {}, emotes = {} },
     },
     -- Kinds whose built-in reactions the player removed altogether, later ones included
     builtinOff = {
         battlecry = { lines = false, emotes = false }, thanks = { lines = false, emotes = false },
         blessing = { lines = false, emotes = false }, heal = { lines = false, emotes = false },
+        welcome = { lines = false, emotes = false },
     },
     window = {},         -- position and size of the reactions window
     log = {},            -- the journal kept by Log.lua
@@ -109,6 +113,16 @@ function ns.IsHarmful(spellID)
     if C_Spell and C_Spell.IsSpellHarmful then return C_Spell.IsSpellHarmful(spellID) and true or false end
     local name = ns.SpellName(spellID)
     return name and IsHarmfulSpell and IsHarmfulSpell(name) and true or false
+end
+
+-- Whether the spell can be cast on someone else: spells that only affect
+-- the caster, such as seals, have no range. True when the client cannot tell.
+function ns.HasRange(spellID)
+    local hasRange = (C_Spell and C_Spell.SpellHasRange) or SpellHasRange
+    if not hasRange then return true end
+    local ok, result = pcall(hasRange, spellID)
+    if not ok or result == nil then return true end
+    return result and true or false
 end
 
 function ns.IsCurrent(spellID)

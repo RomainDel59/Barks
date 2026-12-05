@@ -4,7 +4,7 @@
 
 *Every hero has something to say.*
 
-Barks is a World of Warcraft addon that makes your character speak up on their own, the way characters do in games: a battle cry as a fight begins, a word of thanks when a stranger buffs you, a blessing as you buff someone, a few words of comfort as you heal them.
+Barks is a World of Warcraft addon that makes your character speak up on their own, the way characters do in games: a battle cry as a fight begins, a word of thanks when a stranger buffs you, a blessing as you buff someone, a few words of comfort as you heal them, a polite answer when they thank you.
 
 In game development, these short, spontaneous lines are called *barks*.
 
@@ -12,7 +12,7 @@ Barks is made for **World of Warcraft: Forever** (interface 1.60.1).
 
 ## What it does
 
-Barks speaks in four situations, each with its own category of lines:
+Barks speaks in five situations, each with its own category of lines:
 
 | Category | When | Where |
 |---|---|---|
@@ -20,6 +20,7 @@ Barks speaks in four situations, each with its own category of lines:
 | Thanks | When another player buffs you (see below) | /say or whisper |
 | Blessings | When you buff another player | /say or whisper |
 | Healing | When you heal another player | /say or whisper |
+| Politeness | When a player you just buffed or healed thanks you (see below) | /say or whisper |
 
 Each category has its own chance, channel, cooldown and an optional emote performed with the line.
 
@@ -51,15 +52,19 @@ An option chooses whether your lines and written emotes say your target's name. 
 
 ### No spell lists
 
-Barks does not need to know your spells. Any harmful spell or auto-attack opens a fight. Whether a friendly spell is a blessing or a heal, Barks learns the first time you cast it, by looking at its target right after: a spell that raised its health is a heal, a spell that left your buff on it is a blessing. A heal over time cast on someone at full health may therefore be taken for a blessing until it is seen healing; you can correct it with `/barks learn`. In combat and in instances the game sometimes hides this information, and Barks then waits for a later cast.
+Barks does not need to know your spells. Any harmful spell or auto-attack opens a fight. Whether a friendly spell is a blessing or a heal, Barks learns the first time you cast it, by looking at its target right after: a spell that raised its health is a heal, a spell that left your buff on it is a blessing. Spells that only affect you, such as seals, are left aside. A heal over time cast on someone at full health may therefore be taken for a blessing until it is seen healing; you can correct it with `/barks learn`. In combat and in instances the game sometimes hides this information, and Barks then waits for a later cast.
 
 ### Who gets thanked
 
 Barks thanks a player when one of their buffs appears on you. The game only tells an addon who cast a buff when it can point at that player: your target, a member of your group, or a player whose nameplate is shown. Showing friendly nameplates therefore lets Barks thank strangers it would otherwise not recognize.
 
+### Answering thanks
+
+Barks answers a thank-you only from a player you buffed or healed in the last minute, so that it never butts into an ordinary conversation. It recognizes their thanks in `/say`, in a whisper, which it answers by whisper, or as the game's `/thank` aimed at you. Thanks are recognized in English and in the language of your game. Each player is answered at most once every five minutes, so that two players with Barks who helped each other do not thank each other endlessly.
+
 ### Why some lines wait for a key press
 
-Outside instances, the game only lets an addon `/say` or `/yell` from inside a key press or a click made by the player. Battle cries, blessings and heals come from your own action buttons, so they are said at once. Thanks are a reaction to someone else's spell: whispers are sent at once, while a thank-you in `/say` waits for your next key press or click (moving counts) and is dropped if none comes within a few seconds.
+Outside instances, the game only lets an addon `/say` or `/yell` from inside a key press or a click made by the player. Battle cries, blessings and heals come from your own action buttons, so they are said at once. Thanks and replies to thanks are a reaction to someone else's spell or words: whispers are sent at once, while a line in `/say` waits for your next key press or click (moving counts) and is dropped if none comes within a few seconds.
 
 ## Installation
 
@@ -90,7 +95,7 @@ Open them with `/barks`, or from the game menu: *Options > AddOns > Barks*. The 
 | `/barks log [count \| clear]` | Show the last entries of the journal (20 by default), or clear it |
 | `/barks debug` | Turn the debug mode on or off |
 
-Categories are `battlecry`, `thanks`, `blessing` and `heal`. In a reaction, `%t` stands for the target's name and `%n` for yours; put the part that names the target between braces, as explained in *Naming your target*.
+Categories are `battlecry`, `thanks`, `blessing`, `heal` and `welcome` (politeness). In a reaction, `%t` stands for the target's name and `%n` for yours; put the part that names the target between braces, as explained in *Naming your target*.
 
 Examples:
 
@@ -103,7 +108,7 @@ Examples:
 
 Class tokens: `WARRIOR`, `PALADIN`, `HUNTER`, `ROGUE`, `PRIEST`, `SHAMAN`, `MAGE`, `WARLOCK`, `DRUID`.
 Race tokens: `Human`, `Dwarf`, `NightElf`, `Gnome`, `Draenei`, `Orc`, `Scourge` (Forsaken), `Tauren`, `Troll`, `BloodElf`.
-Game emote tokens: `APPLAUD`, `BOW`, `CHARGE`, `CHEER`, `CLAP`, `FLEX`, `GLARE`, `GREET`, `HAIL`, `KNEEL`, `NOD`, `PRAY`, `ROAR`, `SALUTE`, `SMILE`, `THANK`, `WAVE`.
+Game emote tokens: `APPLAUD`, `BOW`, `CHARGE`, `CHEER`, `CLAP`, `FLEX`, `GLARE`, `GREET`, `HAIL`, `KNEEL`, `NOD`, `PRAY`, `ROAR`, `SALUTE`, `SMILE`, `THANK`, `WAVE`, `WELCOME`.
 
 ## When something goes wrong
 
