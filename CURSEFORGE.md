@@ -11,7 +11,7 @@ In game development, these short, spontaneous lines are called *barks*. Barks is
 | Reaction | When | Where |
 |---|---|---|
 | Battle cries | At the first attack of a fight | /say or /yell |
-| Thanks | When another player buffs you | whisper or /say |
+| Thanks | When another player buffs you | /say or whisper |
 | Blessings | When you buff another player | /say or whisper |
 | Healing words | When you heal another player | /say or whisper |
 

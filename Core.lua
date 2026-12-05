@@ -13,7 +13,7 @@ ns.CATEGORIES = { "battlecry", "thanks", "blessing", "heal" }
 -- player to whisper to, so battle cries cannot be whispered.
 ns.CHANNELS = {
     battlecry = { "SAY", "YELL" },
-    thanks = { "WHISPER", "SAY" },
+    thanks = { "SAY", "WHISPER" },
     blessing = { "SAY", "WHISPER" },
     heal = { "SAY", "WHISPER" },
 }
@@ -27,7 +27,7 @@ local DEFAULTS = {
     thankGroup = false,
     categories = {
         battlecry = { enabled = true, chance = 10, channel = "SAY", emote = false, cooldown = 60 },
-        thanks = { enabled = true, chance = 100, channel = "WHISPER", emote = false, cooldown = 10 },
+        thanks = { enabled = true, chance = 100, channel = "SAY", emote = false, cooldown = 10 },
         blessing = { enabled = true, chance = 50, channel = "SAY", emote = false, cooldown = 30 },
         heal = { enabled = true, chance = 20, channel = "SAY", emote = false, cooldown = 30 },
     },

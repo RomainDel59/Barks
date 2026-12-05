@@ -17,7 +17,7 @@ Barks speaks in four situations, each with its own category of lines:
 | Category | When | Where |
 |---|---|---|
 | Battle cries | At the first attack of a fight (10% of fights by default) | /say or /yell |
-| Thanks | When another player buffs you (see below) | whisper or /say |
+| Thanks | When another player buffs you (see below) | /say or whisper |
 | Blessings | When you buff another player | /say or whisper |
 | Healing | When you heal another player | /say or whisper |
 
