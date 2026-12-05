@@ -30,4 +30,5 @@ Add both files to `Barks.toc`, after the English ones. A language without its ow
 Every pull request merged into `master` publishes a release on GitHub and on CurseForge; pushing directly to `master` publishes nothing. The CurseForge upload uses the `CF_API_TOKEN` secret of the repository and the project ID given in `Barks.toc`.
 
 - **Version**: computed from the last tag. Label the pull request `major` or `minor` to choose the bump; without a label, it is a patch. The version in `Barks.toc` is filled in when packaging, so it is never edited by hand.
+- **CurseForge description**: `CURSEFORGE.md`, updated in the same pull request as any change players would notice. Releases do not publish it: when a merged pull request changed it, the workflow leaves a reminder on the pull request to paste it in the project's *Description* tab.
 - **Release notes**: the pull request description, published as is. Write it for players, describing what changes for them rather than how it was done; the pull request template gives the sections.

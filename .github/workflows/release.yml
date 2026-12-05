@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write   # to leave the CurseForge description reminder on the pull request
 
 jobs:
   release:
@@ -65,3 +66,18 @@ jobs:
             --target "$SHA" \
             --title "$TAG" \
             --notes-file RELEASE_NOTES.md
+
+      # CurseForge offers no API for the project description: when the pull request
+      # changed CURSEFORGE.md, the maintainers are reminded to paste it by hand.
+      - name: Remind to update the CurseForge description
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          if git diff --quiet HEAD^ HEAD -- CURSEFORGE.md; then exit 0; fi
+          message="$TAG changed CURSEFORGE.md: paste it in the Description tab of the CurseForge project, which releases do not update."
+          echo "::warning title=CurseForge description::$message"
+          echo "### CurseForge description" >> "$GITHUB_STEP_SUMMARY"
+          echo "$message" >> "$GITHUB_STEP_SUMMARY"
+          gh pr comment "$PR" --body "$message"
