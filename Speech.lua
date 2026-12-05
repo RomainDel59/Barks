@@ -10,6 +10,7 @@
 
 local _, ns = ...
 local L = ns.L
+local Log = ns.Log
 
 local QUEUE_LIFETIME = 6  -- seconds a queued message waits for a key press
 local queue = {}
@@ -47,6 +48,7 @@ function ns.Deliver(messages, hardware)
         else
             message.expires = expires
             queue[#queue + 1] = message
+            Log.Debug("Waiting for a key press or click to send: %s", message.text or message.token)
         end
     end
 end
@@ -58,7 +60,12 @@ function ns.Flush()
     local pending = queue
     queue = {}
     for _, message in ipairs(pending) do
-        if message.expires > now then Perform(message) end
+        if message.expires > now then
+            Perform(message)
+            Log.Debug("Sent after a key press or click: %s", message.text or message.token)
+        else
+            Log.Debug("Dropped, no key press or click came in time: %s", message.text or message.token)
+        end
     end
 end
 
@@ -75,13 +82,27 @@ function ns.Speak(category, context)
     local settings = db.categories[category]
     if not settings then return false end
     if not context.force then
-        if not db.enabled or not settings.enabled then return false end
-        if GetTime() - (lastSpoken[category] or -math.huge) < settings.cooldown then return false end
-        if math.random(100) > settings.chance then return false end
+        if not db.enabled or not settings.enabled then
+            Log.Debug("%s: turned off", category)
+            return false
+        end
+        local wait = settings.cooldown - (GetTime() - (lastSpoken[category] or -math.huge))
+        if wait > 0 then
+            Log.Debug("%s: cooldown, %ds left", category, math.ceil(wait))
+            return false
+        end
+        local roll = math.random(100)
+        if roll > settings.chance then
+            Log.Debug("%s: chance roll %d, above %d%%", category, roll, settings.chance)
+            return false
+        end
     end
 
     local text = ns.PickLine(category, context.target)
-    if not text then return false end
+    if not text then
+        Log.Debug("%s: no line fits this character and target", category)
+        return false
+    end
     lastSpoken[category] = GetTime()
 
     local messages = {}
@@ -98,6 +119,7 @@ function ns.Speak(category, context)
     if channel == "WHISPER" and not context.whisperTo then channel = "SAY" end
     messages[#messages + 1] = { text = text, channel = channel, target = channel == "WHISPER" and context.whisperTo or nil }
 
+    Log.Debug("%s in %s%s: %s", category, channel, messages[1].token and (" with emote " .. messages[1].token) or "", text)
     ns.Deliver(messages, context.hardware)
     return true
 end
@@ -116,6 +138,7 @@ local function StartKeyboardListener()
     if listener then return end
     if InCombatLockdown() then
         ns.Print(L.KEYBOARD_DEFERRED)
+        Log.Info("Keyboard listener deferred until the end of combat")
         ns.On("PLAYER_REGEN_ENABLED", StartKeyboardListener)
         return
     end
@@ -123,10 +146,10 @@ local function StartKeyboardListener()
     listener:SetSize(1, 1)
     listener:EnableKeyboard(true)
     listener:SetPropagateKeyboardInput(true)
-    listener:SetScript("OnKeyDown", ns.Flush)
+    listener:SetScript("OnKeyDown", ns.Protect("key press", ns.Flush))
 end
 
 function ns.StartListening()
     StartKeyboardListener()
-    WorldFrame:HookScript("OnMouseDown", ns.Flush)
+    WorldFrame:HookScript("OnMouseDown", ns.Protect("click", ns.Flush))
 end

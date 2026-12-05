@@ -38,7 +38,7 @@ function UI.Button(parent, label, width, onClick, tip)
     local button = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
     button:SetSize(width or 100, 22)
     button:SetText(label)
-    button:SetScript("OnClick", onClick)
+    if onClick then button:SetScript("OnClick", ns.Protect("button " .. tostring(label), onClick)) end
     UI.Tooltip(button, tip)
     return button
 end
@@ -49,7 +49,9 @@ function UI.CheckBox(parent, label, onClick, tip)
     box.label = UI.Text(box)
     box.label:SetPoint("LEFT", box, "RIGHT", 2, 0)
     box.label:SetText(label or "")
-    box:SetScript("OnClick", function(self) onClick(self:GetChecked() and true or false) end)
+    box:SetScript("OnClick", ns.Protect("check box " .. tostring(label), function(self)
+        onClick(self:GetChecked() and true or false)
+    end))
     UI.Tooltip(box, tip)
     return box
 end

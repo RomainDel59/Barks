@@ -78,6 +78,12 @@ L.SPELL_SET = "%s comptera désormais comme %s."
 L.SPELL_FORGOTTEN = "%s oublié. Barks l'apprendra de nouveau la prochaine fois que vous le lancerez."
 L.SPELL_LEARNED_SUFFIX = "appris"
 L.SPELL_SET_SUFFIX = "défini par vous"
+L.SEE_LOG = "(détails : /barks log)"
+L.LOG_HEADER = "Dernières %d entrées du journal (gardé dans WTF/Account/<compte>/SavedVariables/Barks.lua) :"
+L.LOG_EMPTY = "Le journal est vide."
+L.LOG_CLEARED = "Journal vidé."
+L.DEBUG_ON = "mode debug activé : chaque décision est affichée en gris et gardée dans le journal."
+L.DEBUG_OFF = "mode debug désactivé."
 L.KEYBOARD_DEFERRED = "L'écoute du clavier démarrera à la sortie du combat."
 
 -- Validation
@@ -193,5 +199,7 @@ L.HELP = {
     "/barks spells - lister les sorts connus de Barks",
     "/barks learn <blessing|heal|ignore> <nom du sort> - dire à Barks ce qu'est un sort",
     "/barks forget <nom du sort> - oublier ce que Barks sait d'un sort",
+    "/barks log [nombre | clear] - afficher les dernières entrées du journal, ou le vider",
+    "/barks debug - activer ou désactiver le mode debug : chaque décision est affichée et gardée dans le journal",
     "Catégories : battlecry (cri), thanks (merci), blessing (bénédiction), heal (soin)",
 }

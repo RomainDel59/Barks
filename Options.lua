@@ -26,7 +26,7 @@ local function CheckBox(parent, label, tip, get, set)
         text:SetPoint("LEFT", box, "RIGHT", 2, 0)
         text:SetText(label)
     end
-    box:SetScript("OnClick", function(self) set(self:GetChecked() and true or false) end)
+    box:SetScript("OnClick", ns.Protect("options", function(self) set(self:GetChecked() and true or false) end))
     Tooltip(box, tip)
     refreshers[#refreshers + 1] = function() box:SetChecked(get()) end
     return box
@@ -46,12 +46,12 @@ local function Stepper(parent, get, set, min, max, step, format, tip)
     minus:SetSize(24, 22)
     minus:SetPoint("LEFT")
     minus:SetText("-")
-    minus:SetScript("OnClick", function() Change(-step) end)
+    minus:SetScript("OnClick", ns.Protect("options", function() Change(-step) end))
     local plus = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
     plus:SetSize(24, 22)
     plus:SetPoint("RIGHT")
     plus:SetText("+")
-    plus:SetScript("OnClick", function() Change(step) end)
+    plus:SetScript("OnClick", ns.Protect("options", function() Change(step) end))
     Tooltip(minus, tip)
     Tooltip(plus, tip)
     refreshers[#refreshers + 1] = function() value:SetText(format(get())) end
@@ -63,7 +63,7 @@ local function Cycler(parent, values, labels, get, set, tip)
     local button = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
     button:SetSize(90, 22)
     local function Show() button:SetText(labels[get()] or get()) end
-    button:SetScript("OnClick", function()
+    button:SetScript("OnClick", ns.Protect("options", function()
         local current = get()
         local nextIndex = 1
         for i, v in ipairs(values) do
@@ -71,7 +71,7 @@ local function Cycler(parent, values, labels, get, set, tip)
         end
         set(values[nextIndex])
         Show()
-    end)
+    end))
     Tooltip(button, tip)
     refreshers[#refreshers + 1] = Show
     return button
@@ -133,7 +133,7 @@ local function CategoryRow(parent, category, y)
     test:SetSize(70, 22)
     test:SetPoint("TOPLEFT", COLUMNS.test, y + 2)
     test:SetText(L.TEST)
-    test:SetScript("OnClick", function() ns.Preview(category) end)
+    test:SetScript("OnClick", ns.Protect("options", function() ns.Preview(category) end))
     Tooltip(test, L.TEST_TIP)
 end
 
@@ -156,7 +156,7 @@ function ns.CreateOptions()
     editor:SetSize(190, 24)
     editor:SetPoint("TOPRIGHT", -16, -14)
     editor:SetText(L.OPEN_EDITOR)
-    editor:SetScript("OnClick", function() ns.OpenEditor() end)
+    editor:SetScript("OnClick", ns.Protect("options", function() ns.OpenEditor() end))
     Tooltip(editor, L.OPEN_EDITOR_TIP)
 
     local y = -78

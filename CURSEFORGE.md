@@ -45,12 +45,16 @@ Barks does not need a list of your spells: it recognizes your blessings and heal
 
 Outside instances, the game only lets an addon speak aloud right after a key press or a click. Thanks said in /say therefore wait for your next action, and are dropped if none comes within a few seconds; whispered thanks are sent at once.
 
+To thank a stranger, Barks has to know who buffed you, and the game only tells it for your target, your group, or a player whose nameplate is shown: turn on friendly nameplates to thank more people.
+
 ## Getting started
 
 - `/barks` opens the options, also found in *Options > AddOns > Barks*.
 - `/barks reactions` opens the reactions window.
 - `/barks test <category>` previews a few lines, for you only.
 - `/barks help` lists every command.
+
+If something does not work as expected, `/barks log` shows what Barks did, and `/barks debug` explains each of its decisions in the chat. The journal is also saved in `WTF/Account/<account>/SavedVariables/Barks.lua`: attach it to your bug report.
 
 ## Feedback
 

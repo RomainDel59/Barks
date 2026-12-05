@@ -151,7 +151,9 @@ end
 function ns.AddReaction(category, kind, entry)
     local problem = ns.ValidateEntry(kind, entry)
     if problem then return problem end
-    table.insert(Custom(category, kind), Clean(entry))
+    local saved = Clean(entry)
+    table.insert(Custom(category, kind), saved)
+    ns.Log.Info("Added to %s %s: %s", category, kind, ns.EntryKey(saved))
     return nil
 end
 
@@ -173,6 +175,7 @@ function ns.RemoveReaction(category, kind, item)
         local index = IndexOf(category, kind, item)
         if index then table.remove(Custom(category, kind), index) end
     end
+    ns.Log.Info("Removed from %s %s (%s): %s", category, kind, item.builtin and "built-in" or "own", ns.EntryKey(item.entry))
 end
 
 -- Replaces a reaction listed by ns.Reactions. A changed built-in reaction
@@ -180,6 +183,7 @@ end
 function ns.UpdateReaction(category, kind, item, entry)
     local problem = ns.ValidateEntry(kind, entry)
     if problem then return problem end
+    ns.Log.Info("Changed in %s %s: %s", category, kind, ns.EntryKey(item.entry))
     if item.builtin then
         ns.RemoveReaction(category, kind, item)
         table.insert(Custom(category, kind), Clean(entry))
@@ -198,9 +202,11 @@ end
 function ns.RestoreBuiltins(category, kind)
     wipe(ns.db.removed[category][kind])
     ns.db.builtinOff[category][kind] = false
+    ns.Log.Info("Built-in %s %s restored", category, kind)
 end
 
 -- Removes every built-in reaction of this kind, those of later versions too.
 function ns.RemoveBuiltins(category, kind)
     ns.db.builtinOff[category][kind] = true
+    ns.Log.Info("Built-in %s %s removed", category, kind)
 end

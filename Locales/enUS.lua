@@ -79,6 +79,12 @@ L.SPELL_SET = "%s will now count as %s."
 L.SPELL_FORGOTTEN = "%s forgotten. Barks will learn it again the next time you cast it."
 L.SPELL_LEARNED_SUFFIX = "learned"
 L.SPELL_SET_SUFFIX = "set by you"
+L.SEE_LOG = "(details: /barks log)"
+L.LOG_HEADER = "Last %d entries of the journal (kept in WTF/Account/<account>/SavedVariables/Barks.lua):"
+L.LOG_EMPTY = "The journal is empty."
+L.LOG_CLEARED = "Journal cleared."
+L.DEBUG_ON = "debug mode on: every decision is shown in grey and kept in the journal."
+L.DEBUG_OFF = "debug mode off."
 L.KEYBOARD_DEFERRED = "Keyboard listener will start when you leave combat."
 
 -- Validation
@@ -194,5 +200,7 @@ L.HELP = {
     "/barks spells - list the spells Barks knows",
     "/barks learn <blessing|heal|ignore> <spell name> - tell Barks what a spell is",
     "/barks forget <spell name> - forget what Barks knows about a spell",
+    "/barks log [count | clear] - show the last entries of the journal, or clear it",
+    "/barks debug - turn the debug mode on or off: every decision is shown and kept in the journal",
     "Categories: battlecry, thanks, blessing, heal",
 }

@@ -22,7 +22,7 @@ function ns.Preview(category)
     ns.Print(L.PREVIEW:format(ns.CategoryName(category)))
     local any = false
     for _ = 1, 5 do
-        local text = ns.PickLine(category, UnitName("target") or UnitName("player"))
+        local text = ns.PickLine(category, ns.NotSecret(UnitName("target")) or UnitName("player"))
         if text then
             any = true
             DEFAULT_CHAT_FRAME:AddMessage("  |cffffffff" .. text .. "|r")
@@ -150,18 +150,40 @@ end
 local function Learn(rest)
     local kind, name = rest:match("^(%S+)%s+(.+)$")
     kind = kind and kind:lower()
-    if kind ~= "blessing" and kind ~= "heal" and kind ~= "ignore" then
+    if not name or (kind ~= "blessing" and kind ~= "heal" and kind ~= "ignore") then
         ns.Print(L.UNKNOWN_KIND:format(kind or ""))
         return
     end
     ns.db.overrides[name] = kind
+    ns.Log.Info("%s set to %s by the player", name, kind)
     ns.Print(L.SPELL_SET:format(name, L["KIND_" .. kind]))
 end
 
 local function Forget(name)
     ns.db.overrides[name] = nil
     ns.db.learned[name] = nil
+    ns.Log.Info("%s forgotten by the player", name)
     ns.Print(L.SPELL_FORGOTTEN:format(name))
+end
+
+-- Shows the last entries of the journal, or clears it.
+local function ShowLog(rest)
+    if rest:lower() == "clear" then
+        ns.Log.Clear()
+        ns.Print(L.LOG_CLEARED)
+        return
+    end
+    local count = tonumber(rest) or 20
+    local entries = ns.Log.Tail(count)
+    if #entries == 0 then ns.Print(L.LOG_EMPTY) return end
+    ns.Print(L.LOG_HEADER:format(#entries))
+    for _, entry in ipairs(entries) do DEFAULT_CHAT_FRAME:AddMessage("  |cffaaaaaa" .. entry .. "|r") end
+end
+
+local function ToggleDebug()
+    ns.Log.SetDebug(not ns.Log.IsDebug())
+    ns.Log.Info("Debug mode %s", ns.Log.IsDebug() and "on" or "off")
+    ns.Print(ns.Log.IsDebug() and L.DEBUG_ON or L.DEBUG_OFF)
 end
 
 -- Typing a command, or running it from a macro, is a key press: lines asked
@@ -171,8 +193,8 @@ local function Say(word)
     if not category then return end
     local unit = UnitExists("target") and "target" or nil
     local said = ns.Speak(category, {
-        target = unit and UnitName(unit) or nil,
-        whisperTo = unit and UnitIsPlayer(unit) and GetUnitName(unit, true) or nil,
+        target = unit and ns.NotSecret(UnitName(unit)) or nil,
+        whisperTo = unit and UnitIsPlayer(unit) and ns.NotSecret(GetUnitName(unit, true)) or nil,
         unit = unit,
         hardware = true,
         force = true,
@@ -184,8 +206,7 @@ local function Help()
     for _, line in ipairs(L.HELP) do DEFAULT_CHAT_FRAME:AddMessage(line) end
 end
 
-SLASH_BARKS1 = "/barks"
-SlashCmdList.BARKS = function(input)
+local function Run(input)
     input = strtrim(input or "")
     local command, rest = input:match("^(%S*)%s*(.-)$")
     command = command:lower()
@@ -215,7 +236,14 @@ SlashCmdList.BARKS = function(input)
         Learn(rest)
     elseif command == "forget" and rest ~= "" then
         Forget(rest)
+    elseif command == "log" then
+        ShowLog(rest)
+    elseif command == "debug" then
+        ToggleDebug()
     else
         Help()
     end
 end
+
+SLASH_BARKS1 = "/barks"
+SlashCmdList.BARKS = ns.Protect("command", Run)

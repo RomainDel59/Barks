@@ -363,7 +363,7 @@ local function BuildRow(row)
     row.remove:SetHighlightTexture("Interface\\Buttons\\UI-GroupLoot-Pass-Highlight")
     row.remove:SetPushedTexture("Interface\\Buttons\\UI-GroupLoot-Pass-Down")
     UI.Tooltip(row.remove, L.REMOVE_TIP)
-    row.remove:SetScript("OnClick", function()
+    row.remove:SetScript("OnClick", ns.Protect("reactions window", function()
         local item = row.item
         if not item then return end
         local editing = state.selected and state.selected.entry == item.entry
@@ -371,8 +371,8 @@ local function BuildRow(row)
         if editing then Select(nil) end
         Refresh(true)
         SetStatus(L.REMOVED_REACTION)
-    end)
-    row:SetScript("OnClick", function() if row.item then Select(row.item) end end)
+    end))
+    row:SetScript("OnClick", ns.Protect("reactions window", function() if row.item then Select(row.item) end end))
 end
 
 local function FillRow(row, item)
@@ -407,14 +407,14 @@ local function BuildForm()
     end, L.GAME_EMOTE_TIP), 8)
 
     form.tokenButton = Add(UI.Button(form, L.CHOOSE_EMOTE, 220), 10, 4)
-    form.tokenButton:SetScript("OnClick", function(self)
+    form.tokenButton:SetScript("OnClick", ns.Protect("reactions window", function(self)
         local selected = { state.draft.token }
         OpenChooser(self, TokenOptions(), selected, false, function()
             state.draft.token = selected[1]
             self:SetText(state.draft.token and TokenName(state.draft.token) or L.CHOOSE_EMOTE)
             UpdatePreview()
         end)
-    end)
+    end))
 
     form.textLabel = Add(UI.Text(form, "GameFontNormal"), 2)
     form.textLabel:SetSize(FORM_WIDTH, 16)
@@ -424,16 +424,16 @@ local function BuildForm()
     edit:SetSize(FORM_WIDTH - 10, 22)
     edit:SetAutoFocus(false)
     edit:SetMaxLetters(255)
-    edit:SetScript("OnTextChanged", function(self, userInput)
+    edit:SetScript("OnTextChanged", ns.Protect("reactions window", function(self, userInput)
         if userInput then
             state.draft.text = self:GetText()
             UpdatePreview()
         end
-    end)
-    edit:SetScript("OnEnterPressed", function(self)
+    end))
+    edit:SetScript("OnEnterPressed", ns.Protect("reactions window", function(self)
         self:ClearFocus()
         Save()
-    end)
+    end))
     edit:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
     form.edit = Add(edit, 4, 6)
 
@@ -446,11 +446,11 @@ local function BuildForm()
         local button = Add(UI.Button(form, "", FORM_WIDTH - 10), 4, 4)
         button:GetFontString():SetWidth(FORM_WIDTH - 30)
         button:GetFontString():SetWordWrap(false)
-        button:SetScript("OnClick", function(self)
+        button:SetScript("OnClick", ns.Protect("reactions window", function(self)
             OpenChooser(self, FilterOptions(key), state.draft[key], true, function()
                 self:SetText(L["FILTER_" .. key] .. ": " .. FilterSummary(key, state.draft[key]))
             end)
-        end)
+        end))
         UI.Tooltip(button, L.FILTER_TIP)
         form.filters[key] = button
     end
@@ -513,11 +513,11 @@ local function Create()
     drag:SetHeight(28)
     drag:EnableMouse(true)
     drag:RegisterForDrag("LeftButton")
-    drag:SetScript("OnDragStart", function() frame:StartMoving() end)
-    drag:SetScript("OnDragStop", function()
+    drag:SetScript("OnDragStart", ns.Protect("reactions window", function() frame:StartMoving() end))
+    drag:SetScript("OnDragStop", ns.Protect("reactions window", function()
         frame:StopMovingOrSizing()
         SaveGeometry()
-    end)
+    end))
 
     -- Category and kind selectors.
     frame.categoryButtons = {}
