@@ -48,10 +48,12 @@ jobs:
           NOTES: ${{ github.event.pull_request.body }}
         run: printf '%s\n' "${NOTES:-Maintenance release.}" > RELEASE_NOTES.md
 
-      - name: Build the package
+      # Uploads the package to CurseForge only: the packager is given no other token,
+      # and the GitHub release is published by the next step.
+      - name: Build the package and upload it to CurseForge
         uses: BigWigsMods/packager@v2
-        with:
-          args: -d
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
 
       - name: Publish the release
         env:

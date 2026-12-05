@@ -9,6 +9,7 @@
 ## IconTexture: Interface\Icons\Ability_Warrior_RallyingCry
 ## SavedVariables: BarksDB
 ## X-License: GPL-3.0-or-later
+## X-Curse-Project-ID: 1853014
 
 Locales\enUS.lua
 Locales\frFR.lua
