@@ -396,7 +396,7 @@ ns.RegisterLines("frFR", {
         },
         { faction = "Alliance",
             "L'Alliance vous remercie{, %t}.",
-            "Bien le bonjour, compagnon d'Alliance.",
+            "Merci, compagnon d'Alliance.",
         },
         { class = "PALADIN",
             "Que la Lumière vous bénisse pour cela.",
