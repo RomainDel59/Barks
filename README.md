@@ -1,3 +1,5 @@
+<p align="center"><img src="media/logo-400.png" alt="Barks logo" width="200"></p>
+
 # Barks
 
 *Every hero has something to say.*
