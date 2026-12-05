@@ -1,3 +1,5 @@
+<p align="center"><img src="media/logo-400.png" alt="Barks logo" width="200"></p>
+
 # Barks
 
 *Every hero has something to say.*
@@ -15,7 +17,7 @@ Barks speaks in four situations, each with its own category of lines:
 | Category | When | Where |
 |---|---|---|
 | Battle cries | At the first attack of a fight (10% of fights by default) | /say or /yell |
-| Thanks | When another player buffs you | whisper or /say |
+| Thanks | When another player buffs you (see below) | /say or whisper |
 | Blessings | When you buff another player | /say or whisper |
 | Healing | When you heal another player | /say or whisper |
 
@@ -31,9 +33,29 @@ A night elf priest prays to Elune, a Forsaken one does not pray to the Light any
 
 Barks avoids repeating a line it said recently.
 
+### Your own reactions
+
+The reactions window (`/barks reactions`, or the *Reactions...* button in the options) lists every line and emote of each category, built-in ones included. There you can:
+
+- add your own lines and emotes, tied to one or several classes, races or factions, and mark a line as a pop-culture reference;
+- change any reaction, or remove the ones you do not like; a changed built-in reaction becomes one of your own;
+- remove every built-in reaction of a list to keep only yours, or restore them.
+
+What you change is saved for good. Built-in reactions added by later versions of Barks still reach you, unless you removed every built-in reaction of that list.
+
+Emotes are either written, shown after your name like `/e`, or one of the game's emotes, like `/bow`, which always faces your target.
+
+### Naming your target
+
+An option chooses whether your lines and written emotes say your target's name. When it is off, the part of a reaction between braces is left out: `Thank you{, %t}.` is then said `Thank you.`, and a reaction with `%t` outside braces is not used at all. Game emotes always face their target.
+
 ### No spell lists
 
-Barks does not need to know your spells. Any harmful spell or auto-attack opens a fight. Whether a friendly spell is a blessing or a heal, Barks learns from the combat log the first time you cast it: a spell that heals is a heal, a spell that only applies a buff is a blessing. You can correct it with `/barks learn`.
+Barks does not need to know your spells. Any harmful spell or auto-attack opens a fight. Whether a friendly spell is a blessing or a heal, Barks learns the first time you cast it, by looking at its target right after: a spell that raised its health is a heal, a spell that left your buff on it is a blessing. A heal over time cast on someone at full health may therefore be taken for a blessing until it is seen healing; you can correct it with `/barks learn`. In combat and in instances the game sometimes hides this information, and Barks then waits for a later cast.
+
+### Who gets thanked
+
+Barks thanks a player when one of their buffs appears on you. The game only tells an addon who cast a buff when it can point at that player: your target, a member of your group, or a player whose nameplate is shown. Showing friendly nameplates therefore lets Barks thank strangers it would otherwise not recognize.
 
 ### Why some lines wait for a key press
 
@@ -45,7 +67,7 @@ Copy the `Barks` folder into `Interface/AddOns` in your game folder, then restar
 
 ## Options
 
-Open them with `/barks`, or from the game menu: *Options > AddOns > Barks*.
+Open them with `/barks`, or from the game menu: *Options > AddOns > Barks*. The *Reactions...* button opens the reactions window.
 
 ## Commands
 
@@ -55,25 +77,41 @@ Open them with `/barks`, or from the game menu: *Options > AddOns > Barks*.
 | `/barks on`, `/barks off` | Turn Barks on or off |
 | `/barks test <category>` | Preview a few lines in your chat window, for you only |
 | `/barks say <category>` | Say a line now; works in macros |
-| `/barks add <category> [class=X] [race=Y] [faction=Z] <text>` | Add your own line |
+| `/barks reactions` | Open the reactions window |
+| `/barks add <category> [class=X] [race=Y] [faction=Z] [ref=yes] <text>` | Add your own line; `ref=yes` marks it as a pop-culture reference |
 | `/barks list <category>` | List your own lines |
 | `/barks remove <category> <number>` | Remove one of your lines |
+| `/barks emote add <category> [class=X] [race=Y] [faction=Z] <text>` | Add your own written emote |
+| `/barks emote add <category> [class=X] [race=Y] [faction=Z] token=<emote>` | Add one of the game's emotes, such as `token=BOW` |
+| `/barks emote list <category>`, `/barks emote remove <category> <number>` | List or remove your own emotes |
 | `/barks spells` | List the spells Barks knows |
 | `/barks learn <blessing\|heal\|ignore> <spell name>` | Tell Barks what a spell is |
 | `/barks forget <spell name>` | Forget what Barks knows about a spell |
+| `/barks log [count \| clear]` | Show the last entries of the journal (20 by default), or clear it |
+| `/barks debug` | Turn the debug mode on or off |
 
-Categories are `battlecry`, `thanks`, `blessing` and `heal`. In a line, `%t` stands for the target's name and `%n` for yours.
+Categories are `battlecry`, `thanks`, `blessing` and `heal`. In a reaction, `%t` stands for the target's name and `%n` for yours; put the part that names the target between braces, as explained in *Naming your target*.
 
 Examples:
 
 ```
 /barks add battlecry class=PALADIN For Northshire!
-/barks add thanks race=Dwarf,Gnome Ye're a true friend of Ironforge, %t!
+/barks add thanks race=Dwarf,Gnome Ye're a true friend of Ironforge{, %t}!
+/barks emote add heal class=PRIEST murmurs a prayer{ for %t}.
 /barks learn ignore Battle Shout
 ```
 
 Class tokens: `WARRIOR`, `PALADIN`, `HUNTER`, `ROGUE`, `PRIEST`, `SHAMAN`, `MAGE`, `WARLOCK`, `DRUID`.
-Race tokens: `Human`, `Dwarf`, `NightElf`, `Gnome`, `Orc`, `Scourge` (Forsaken), `Tauren`, `Troll`.
+Race tokens: `Human`, `Dwarf`, `NightElf`, `Gnome`, `Draenei`, `Orc`, `Scourge` (Forsaken), `Tauren`, `Troll`, `BloodElf`.
+Game emote tokens: `APPLAUD`, `BOW`, `CHARGE`, `CHEER`, `CLAP`, `FLEX`, `GLARE`, `GREET`, `HAIL`, `KNEEL`, `NOD`, `PRAY`, `ROAR`, `SALUTE`, `SMILE`, `THANK`, `WAVE`.
+
+## When something goes wrong
+
+Barks keeps a journal of what it does: when it loads, the spells it learns, the reactions you change, and every error, with the details needed to fix it. Errors are also announced in the chat, once each. Read the last entries with `/barks log`.
+
+To understand why a line was or was not said, turn on the debug mode with `/barks debug`: every decision (the spell cast, the chance roll, the cooldown, the line chosen, or why none was) is then shown in grey in the chat and kept in the journal, until you turn it off.
+
+The journal keeps its last 2000 entries in `WTF/Account/<account>/SavedVariables/Barks.lua`, in your game folder. The game writes this file on `/reload` or when you log out, so do one of them before sending it along with a bug report.
 
 ## Contributing
 

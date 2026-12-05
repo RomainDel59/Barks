@@ -10,13 +10,6 @@ local ALIASES = {
     heal = "heal", healing = "heal", soin = "heal", soins = "heal",
 }
 
-local VALID = {
-    class = { "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST", "SHAMAN", "MAGE", "WARLOCK", "DRUID" },
-    race = { "Human", "Dwarf", "NightElf", "Gnome", "Orc", "Scourge", "Tauren", "Troll", "BloodElf", "Draenei" },
-    faction = { "Alliance", "Horde" },
-}
-local RACE_ALIASES = { undead = "Scourge", forsaken = "Scourge", nightelf = "NightElf", bloodelf = "BloodElf" }
-
 local function Category(word)
     local category = word and ALIASES[word:lower()]
     if not category then
@@ -25,22 +18,11 @@ local function Category(word)
     return category
 end
 
--- Finds the canonical token for a filter value, ignoring case.
-local function FilterValue(key, value)
-    local lowered = value:lower()
-    if key == "race" and RACE_ALIASES[lowered] then return RACE_ALIASES[lowered] end
-    for _, valid in ipairs(VALID[key]) do
-        if valid:lower() == lowered then return valid end
-    end
-    ns.Print(L.UNKNOWN_FILTER:format(value, key, table.concat(VALID[key], ", ")))
-    return nil
-end
-
 function ns.Preview(category)
     ns.Print(L.PREVIEW:format(ns.CategoryName(category)))
     local any = false
     for _ = 1, 5 do
-        local text = ns.PickLine(category, UnitName("target") or UnitName("player"))
+        local text = ns.PickLine(category, ns.NotSecret(UnitName("target")) or UnitName("player"))
         if text then
             any = true
             DEFAULT_CHAT_FRAME:AddMessage("  |cffffffff" .. text .. "|r")
@@ -49,65 +31,103 @@ function ns.Preview(category)
     if not any then ns.Print(L.NO_LINE) end
 end
 
-local function Add(rest)
+-- Reads "<category> [class=X] [race=Y] [faction=Z] [ref=yes] [token=BOW] <text>"
+-- into a new reaction of `kind`.
+local function Add(kind, rest)
     local word, text = rest:match("^(%S+)%s*(.*)$")
     local category = Category(word)
     if not category then return end
     local entry = {}
     while true do
         local key, value, remainder = text:match("^(%a+)=(%S+)%s*(.*)$")
-        if not key or not VALID[key:lower()] then break end
+        if not key then break end
         key = key:lower()
-        local values = {}
-        for item in value:gmatch("[^,]+") do
-            local token = FilterValue(key, item)
-            if not token then return end
-            values[#values + 1] = token
+        if ns.FILTERS[key] then
+            local values = {}
+            for item in value:gmatch("[^,]+") do
+                local token = ns.FilterValue(key, item)
+                if not token then
+                    ns.Print(L.UNKNOWN_FILTER:format(item, key, table.concat(ns.FILTERS[key], ", ")))
+                    return
+                end
+                values[#values + 1] = token
+            end
+            entry[key] = values
+        elseif key == "ref" and kind == "lines" then
+            entry.fun = value:lower() ~= "no"
+        elseif key == "token" and kind == "emotes" then
+            entry.token = value:upper()
+        else
+            break
         end
-        entry[key] = (#values == 1) and values[1] or values
         text = remainder
     end
-    if text == "" then ns.Print(L.MISSING_TEXT) return end
-    entry.text = text
-    table.insert(ns.db.custom[category], entry)
-    ns.Print(L.ADDED:format(ns.CategoryName(category)))
+    if not entry.token then
+        if text == "" then ns.Print(L.MISSING_TEXT) return end
+        entry.text = text
+    end
+    local problem = ns.AddReaction(category, kind, entry)
+    if problem then ns.Print(problem) return end
+    ns.Print(L["ADDED_" .. kind]:format(ns.CategoryName(category)))
 end
 
 local function Describe(entry)
     local filters = {}
-    for _, key in ipairs({ "class", "race", "faction" }) do
-        local value = entry[key]
-        if value then
-            filters[#filters + 1] = key .. "=" .. (type(value) == "table" and table.concat(value, ",") or value)
-        end
+    for _, key in ipairs(ns.FILTER_KEYS) do
+        local values = ns.FilterList(entry[key])
+        if #values > 0 then filters[#filters + 1] = key .. "=" .. table.concat(values, ",") end
     end
+    if entry.fun then filters[#filters + 1] = "ref=yes" end
     local prefix = #filters > 0 and ("|cff888888[" .. table.concat(filters, " ") .. "]|r ") or ""
-    return prefix .. entry.text
+    return prefix .. (entry.token and ("token=" .. entry.token) or entry.text)
 end
 
-local function List(word)
+-- The player's own reactions of `kind`, in the order they were added.
+local function Own(category, kind)
+    local own = {}
+    for _, item in ipairs(ns.Reactions(category, kind)) do
+        if not item.builtin then own[#own + 1] = item end
+    end
+    return own
+end
+
+local function List(kind, word)
     local category = Category(word)
     if not category then return end
-    local lines = ns.db.custom[category]
-    if #lines == 0 then ns.Print(L.CUSTOM_EMPTY:format(ns.CategoryName(category))) return end
-    ns.Print(L.CUSTOM_LIST:format(ns.CategoryName(category)))
-    for i, entry in ipairs(lines) do
-        DEFAULT_CHAT_FRAME:AddMessage(("  %d. %s"):format(i, Describe(entry)))
+    local own = Own(category, kind)
+    if #own == 0 then ns.Print(L["CUSTOM_EMPTY_" .. kind]:format(ns.CategoryName(category))) return end
+    ns.Print(L["CUSTOM_LIST_" .. kind]:format(ns.CategoryName(category)))
+    for i, item in ipairs(own) do
+        DEFAULT_CHAT_FRAME:AddMessage(("  %d. %s"):format(i, Describe(item.entry)))
     end
 end
 
-local function Remove(rest)
+local function Remove(kind, rest)
     local word, number = rest:match("^(%S+)%s+(%S+)")
     local category = Category(word or rest)
     if not category then return end
-    local index = tonumber(number)
-    local lines = ns.db.custom[category]
-    if not index or not lines[index] then
+    local item = Own(category, kind)[tonumber(number) or 0]
+    if not item then
         ns.Print(L.NO_SUCH_LINE:format(tostring(number), ns.CategoryName(category)))
         return
     end
-    table.remove(lines, index)
-    ns.Print(L.REMOVED:format(ns.CategoryName(category)))
+    ns.RemoveReaction(category, kind, item)
+    ns.Print(L["REMOVED_" .. kind]:format(ns.CategoryName(category)))
+end
+
+-- "/barks emote add|list|remove ...": the same commands for emotes.
+local function Emote(rest)
+    local sub, args = rest:match("^(%S*)%s*(.-)$")
+    sub = sub:lower()
+    if sub == "add" then
+        Add("emotes", args)
+    elseif sub == "list" then
+        List("emotes", args)
+    elseif sub == "remove" then
+        Remove("emotes", args)
+    else
+        ns.Print(L.EMOTE_USAGE)
+    end
 end
 
 local function Spells()
@@ -130,18 +150,40 @@ end
 local function Learn(rest)
     local kind, name = rest:match("^(%S+)%s+(.+)$")
     kind = kind and kind:lower()
-    if kind ~= "blessing" and kind ~= "heal" and kind ~= "ignore" then
+    if not name or (kind ~= "blessing" and kind ~= "heal" and kind ~= "ignore") then
         ns.Print(L.UNKNOWN_KIND:format(kind or ""))
         return
     end
     ns.db.overrides[name] = kind
+    ns.Log.Info("%s set to %s by the player", name, kind)
     ns.Print(L.SPELL_SET:format(name, L["KIND_" .. kind]))
 end
 
 local function Forget(name)
     ns.db.overrides[name] = nil
     ns.db.learned[name] = nil
+    ns.Log.Info("%s forgotten by the player", name)
     ns.Print(L.SPELL_FORGOTTEN:format(name))
+end
+
+-- Shows the last entries of the journal, or clears it.
+local function ShowLog(rest)
+    if rest:lower() == "clear" then
+        ns.Log.Clear()
+        ns.Print(L.LOG_CLEARED)
+        return
+    end
+    local count = tonumber(rest) or 20
+    local entries = ns.Log.Tail(count)
+    if #entries == 0 then ns.Print(L.LOG_EMPTY) return end
+    ns.Print(L.LOG_HEADER:format(#entries))
+    for _, entry in ipairs(entries) do DEFAULT_CHAT_FRAME:AddMessage("  |cffaaaaaa" .. entry .. "|r") end
+end
+
+local function ToggleDebug()
+    ns.Log.SetDebug(not ns.Log.IsDebug())
+    ns.Log.Info("Debug mode %s", ns.Log.IsDebug() and "on" or "off")
+    ns.Print(ns.Log.IsDebug() and L.DEBUG_ON or L.DEBUG_OFF)
 end
 
 -- Typing a command, or running it from a macro, is a key press: lines asked
@@ -151,8 +193,8 @@ local function Say(word)
     if not category then return end
     local unit = UnitExists("target") and "target" or nil
     local said = ns.Speak(category, {
-        target = unit and UnitName(unit) or nil,
-        whisperTo = unit and UnitIsPlayer(unit) and GetUnitName(unit, true) or nil,
+        target = unit and ns.NotSecret(UnitName(unit)) or nil,
+        whisperTo = unit and UnitIsPlayer(unit) and ns.NotSecret(GetUnitName(unit, true)) or nil,
         unit = unit,
         hardware = true,
         force = true,
@@ -164,8 +206,7 @@ local function Help()
     for _, line in ipairs(L.HELP) do DEFAULT_CHAT_FRAME:AddMessage(line) end
 end
 
-SLASH_BARKS1 = "/barks"
-SlashCmdList.BARKS = function(input)
+local function Run(input)
     input = strtrim(input or "")
     local command, rest = input:match("^(%S*)%s*(.-)$")
     command = command:lower()
@@ -179,19 +220,30 @@ SlashCmdList.BARKS = function(input)
         if category then ns.Preview(category) end
     elseif command == "say" then
         Say(rest)
+    elseif command == "reactions" or command == "lines" then
+        ns.ToggleEditor()
     elseif command == "add" then
-        Add(rest)
+        Add("lines", rest)
     elseif command == "list" then
-        List(rest)
+        List("lines", rest)
     elseif command == "remove" then
-        Remove(rest)
+        Remove("lines", rest)
+    elseif command == "emote" then
+        Emote(rest)
     elseif command == "spells" then
         Spells()
     elseif command == "learn" then
         Learn(rest)
     elseif command == "forget" and rest ~= "" then
         Forget(rest)
+    elseif command == "log" then
+        ShowLog(rest)
+    elseif command == "debug" then
+        ToggleDebug()
     else
         Help()
     end
 end
+
+SLASH_BARKS1 = "/barks"
+SlashCmdList.BARKS = ns.Protect("command", Run)

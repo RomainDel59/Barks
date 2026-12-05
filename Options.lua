@@ -8,11 +8,12 @@ local L = ns.L
 local panel
 local refreshers = {}
 
+-- `text` may be a function, for a tooltip that shows the current state.
 local function Tooltip(widget, text)
     if not text then return end
     widget:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetText(text, nil, nil, nil, nil, true)
+        GameTooltip:SetText(type(text) == "function" and text() or text, nil, nil, nil, nil, true)
         GameTooltip:Show()
     end)
     widget:SetScript("OnLeave", GameTooltip_Hide)
@@ -26,7 +27,7 @@ local function CheckBox(parent, label, tip, get, set)
         text:SetPoint("LEFT", box, "RIGHT", 2, 0)
         text:SetText(label)
     end
-    box:SetScript("OnClick", function(self) set(self:GetChecked() and true or false) end)
+    box:SetScript("OnClick", ns.Protect("options", function(self) set(self:GetChecked() and true or false) end))
     Tooltip(box, tip)
     refreshers[#refreshers + 1] = function() box:SetChecked(get()) end
     return box
@@ -46,12 +47,12 @@ local function Stepper(parent, get, set, min, max, step, format, tip)
     minus:SetSize(24, 22)
     minus:SetPoint("LEFT")
     minus:SetText("-")
-    minus:SetScript("OnClick", function() Change(-step) end)
+    minus:SetScript("OnClick", ns.Protect("options", function() Change(-step) end))
     local plus = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
     plus:SetSize(24, 22)
     plus:SetPoint("RIGHT")
     plus:SetText("+")
-    plus:SetScript("OnClick", function() Change(step) end)
+    plus:SetScript("OnClick", ns.Protect("options", function() Change(step) end))
     Tooltip(minus, tip)
     Tooltip(plus, tip)
     refreshers[#refreshers + 1] = function() value:SetText(format(get())) end
@@ -63,7 +64,7 @@ local function Cycler(parent, values, labels, get, set, tip)
     local button = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
     button:SetSize(90, 22)
     local function Show() button:SetText(labels[get()] or get()) end
-    button:SetScript("OnClick", function()
+    button:SetScript("OnClick", ns.Protect("options", function()
         local current = get()
         local nextIndex = 1
         for i, v in ipairs(values) do
@@ -71,7 +72,7 @@ local function Cycler(parent, values, labels, get, set, tip)
         end
         set(values[nextIndex])
         Show()
-    end)
+    end))
     Tooltip(button, tip)
     refreshers[#refreshers + 1] = Show
     return button
@@ -85,6 +86,19 @@ local CHANNEL_LABELS = {
     YELL = L.CHANNEL_YELL,
     WHISPER = L.CHANNEL_WHISPER,
 }
+
+-- The channel tooltip: what each channel of the category means, the
+-- current one highlighted.
+local function ChannelTip(category, get)
+    return function()
+        local lines = { L.CHANNEL_TIP, "" }
+        for _, channel in ipairs(ns.CHANNELS[category]) do
+            local text = CHANNEL_LABELS[channel] .. L.COLON .. L["CHANNEL_DESC_" .. channel]
+            lines[#lines + 1] = (channel == get() and "|cff00ff00" or "|cffaaaaaa") .. text .. "|r"
+        end
+        return table.concat(lines, "\n")
+    end
+end
 
 -- Column positions of the category table.
 local COLUMNS = { name = 16, on = 190, chance = 230, channel = 340, emote = 445, cooldown = 490, test = 600 }
@@ -101,7 +115,7 @@ local function CategoryRow(parent, category, y)
     desc:SetJustifyH("LEFT")
     desc:SetText(L["CAT_DESC_" .. category])
 
-    local on = CheckBox(parent, nil, nil,
+    local on = CheckBox(parent, nil, L.CATEGORY_ON_TIP,
         function() return settings().enabled end,
         function(v) settings().enabled = v end)
     on:SetPoint("TOPLEFT", COLUMNS.on, y + 4)
@@ -115,7 +129,7 @@ local function CategoryRow(parent, category, y)
     local channel = Cycler(parent, ns.CHANNELS[category], CHANNEL_LABELS,
         function() return settings().channel end,
         function(v) settings().channel = v end,
-        L.CHANNEL_TIP)
+        ChannelTip(category, function() return settings().channel end))
     channel:SetPoint("TOPLEFT", COLUMNS.channel, y + 2)
 
     local emote = CheckBox(parent, nil, L.EMOTE_TIP,
@@ -133,7 +147,7 @@ local function CategoryRow(parent, category, y)
     test:SetSize(70, 22)
     test:SetPoint("TOPLEFT", COLUMNS.test, y + 2)
     test:SetText(L.TEST)
-    test:SetScript("OnClick", function() ns.Preview(category) end)
+    test:SetScript("OnClick", ns.Protect("options", function() ns.Preview(category) end))
     Tooltip(test, L.TEST_TIP)
 end
 
@@ -148,11 +162,18 @@ function ns.CreateOptions()
 
     local subtitle = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
     subtitle:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -8)
-    subtitle:SetWidth(620)
+    subtitle:SetWidth(420)
     subtitle:SetJustifyH("LEFT")
     subtitle:SetText(L.OPTIONS_SUBTITLE)
 
-    local y = -64
+    local editor = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+    editor:SetSize(190, 24)
+    editor:SetPoint("TOPRIGHT", -16, -14)
+    editor:SetText(L.OPEN_EDITOR)
+    editor:SetScript("OnClick", ns.Protect("options", function() ns.OpenEditor() end))
+    Tooltip(editor, L.OPEN_EDITOR_TIP)
+
+    local y = -78
     local function GlobalCheck(label, tip, key)
         local box = CheckBox(panel, label, tip,
             function() return ns.db[key] end,
@@ -160,9 +181,10 @@ function ns.CreateOptions()
         box:SetPoint("TOPLEFT", 16, y)
         y = y - 28
     end
-    GlobalCheck(L.ENABLE, nil, "enabled")
+    GlobalCheck(L.ENABLE, L.ENABLE_TIP, "enabled")
     GlobalCheck(L.USE_DEFAULTS, L.USE_DEFAULTS_TIP, "useDefaults")
     GlobalCheck(L.FUN, L.FUN_TIP, "fun")
+    GlobalCheck(L.NAME_TARGET, L.NAME_TARGET_TIP, "nameTarget")
     GlobalCheck(L.THANK_GROUP, L.THANK_GROUP_TIP, "thankGroup")
 
     local ratioLabel = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")

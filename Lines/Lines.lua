@@ -9,12 +9,20 @@
 --   { class = "PRIEST", race = { "Human", "Dwarf" }, ... } both must match
 --   { faction = "Horde", "text", ... }                    lines for one faction
 -- `class`, `race` and `faction` take a single token or a list of tokens.
+--   { class = "PALADIN", fun = true, "text", ... }        references for one class
 --
 -- data.emotes has the same shape. In it, a `tokens` list names built-in
 -- emotes (as used by DoEmote, for example "ROAR"), and plain strings are
 -- custom emotes, written after the character's name ("raises a weapon.").
 --
 -- In any text, %t stands for the target's name and %n for the player's name.
+-- In a line, the part that names the target goes between braces, so that the
+-- line can still be said when the player chose not to name the target:
+-- "Thank you{, %t}." is said "Thank you, Arthas." or "Thank you.". What is
+-- left must read as a whole sentence; a line that cannot do without the name
+-- keeps %t outside braces, and is left out when the target is not named.
+-- Written emotes follow the same rule. Game emotes (tokens) always face the
+-- target, as they do when the player types them.
 
 local _, ns = ...
 
@@ -28,6 +36,7 @@ local function Copy(group, entry)
     entry.class = group.class
     entry.race = group.race
     entry.faction = group.faction
+    entry.fun = group.fun
     return entry
 end
 

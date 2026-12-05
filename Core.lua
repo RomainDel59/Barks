@@ -5,13 +5,15 @@
 local addonName, ns = ...
 local L = ns.L
 
+ns.ADDON_NAME = addonName
+
 ns.CATEGORIES = { "battlecry", "thanks", "blessing", "heal" }
 
 -- Channels each category may use. Whispering only makes sense when there is a
 -- player to whisper to, so battle cries cannot be whispered.
 ns.CHANNELS = {
     battlecry = { "SAY", "YELL" },
-    thanks = { "WHISPER", "SAY" },
+    thanks = { "SAY", "WHISPER" },
     blessing = { "SAY", "WHISPER" },
     heal = { "SAY", "WHISPER" },
 }
@@ -20,16 +22,30 @@ local DEFAULTS = {
     enabled = true,
     useDefaults = true,
     fun = true,
+    nameTarget = true,   -- say the target's name in lines; emotes always name it
     loreRatio = 60,      -- percent
     thankGroup = false,
     categories = {
         battlecry = { enabled = true, chance = 10, channel = "SAY", emote = false, cooldown = 60 },
-        thanks = { enabled = true, chance = 100, channel = "WHISPER", emote = false, cooldown = 10 },
+        thanks = { enabled = true, chance = 100, channel = "SAY", emote = false, cooldown = 10 },
         blessing = { enabled = true, chance = 50, channel = "SAY", emote = false, cooldown = 30 },
         heal = { enabled = true, chance = 20, channel = "SAY", emote = false, cooldown = 30 },
     },
-    custom = { battlecry = {}, thanks = {}, blessing = {}, heal = {} },
-    learned = {},        -- spell name -> "blessing" | "heal", learned from the combat log
+    custom = { battlecry = {}, thanks = {}, blessing = {}, heal = {} },          -- the player's own lines
+    customEmotes = { battlecry = {}, thanks = {}, blessing = {}, heal = {} },    -- the player's own emotes
+    -- Built-in reactions the player removed, by text (or "token:" .. token)
+    removed = {
+        battlecry = { lines = {}, emotes = {} }, thanks = { lines = {}, emotes = {} },
+        blessing = { lines = {}, emotes = {} }, heal = { lines = {}, emotes = {} },
+    },
+    -- Kinds whose built-in reactions the player removed altogether, later ones included
+    builtinOff = {
+        battlecry = { lines = false, emotes = false }, thanks = { lines = false, emotes = false },
+        blessing = { lines = false, emotes = false }, heal = { lines = false, emotes = false },
+    },
+    window = {},         -- position and size of the reactions window
+    log = {},            -- the journal kept by Log.lua
+    learned = {},        -- spell name -> "blessing" | "heal", learned from the player's casts
     overrides = {},      -- spell name -> "blessing" | "heal" | "ignore", set by the player
 }
 
@@ -44,6 +60,14 @@ local function ApplyDefaults(target, defaults)
             target[key] = value
         end
     end
+end
+
+-- In combat or in instances, the game may hand addons a value as a secret:
+-- reading, comparing or joining it raises an error. A secret reads as nil, so
+-- that callers skip it as they skip a missing value.
+function ns.NotSecret(value)
+    if issecretvalue and issecretvalue(value) then return nil end
+    return value
 end
 
 function ns.Print(message)
@@ -132,23 +156,33 @@ end
 -- Events
 ------------------------------------------------------------------------------
 
-local handlers = {}
+local handlers = {}   -- event -> list of handlers
 ns.handlers = handlers
 
+-- Every handler runs protected, so that an error is logged and does not keep
+-- the other handlers of the event from running.
 local events = CreateFrame("Frame")
 events:SetScript("OnEvent", function(_, event, ...)
-    local handler = handlers[event]
-    if handler then handler(...) end
+    for _, handler in ipairs(handlers[event] or {}) do
+        ns.SafeCall("event " .. event, handler, ...)
+    end
 end)
 
 function ns.On(event, handler)
-    if handlers[event] then
-        local previous = handlers[event]
-        handlers[event] = function(...) previous(...); handler(...) end
-    else
-        handlers[event] = handler
-        events:RegisterEvent(event)
+    if not handlers[event] then
+        -- An event the client does not know is logged instead of breaking the addon.
+        if not pcall(events.RegisterEvent, events, event) then
+            ns.Log.Warn("Event %s is not available on this client", event)
+            return
+        end
+        handlers[event] = {}
     end
+    table.insert(handlers[event], handler)
+end
+
+local function AddonVersion()
+    local get = (C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata
+    return get and get(addonName, "Version") or "?"
 end
 
 ns.On("ADDON_LOADED", function(name)
@@ -156,10 +190,18 @@ ns.On("ADDON_LOADED", function(name)
     BarksDB = BarksDB or {}
     ApplyDefaults(BarksDB, DEFAULTS)
     ns.db = BarksDB
+    ns.Log.Attach(BarksDB.log)
+    local version, build, _, interface = GetBuildInfo()
+    ns.Log.Info("Barks %s loaded: client %s (build %s, interface %s), locale %s",
+        AddonVersion(), tostring(version), tostring(build), tostring(interface), GetLocale())
     if ns.OnLoaded then ns.OnLoaded() end
 end)
 
 ns.On("PLAYER_LOGIN", function()
     ns.who = nil
+    local who = ns.Player()
+    ns.Log.Info("Logged in as %s %s (%s); enabled: %s, name target: %s, references: %s, built-in reactions: %s",
+        tostring(who.race), tostring(who.class), tostring(who.faction), tostring(ns.db.enabled),
+        tostring(ns.db.nameTarget), tostring(ns.db.fun), tostring(ns.db.useDefaults))
     if ns.OnLogin then ns.OnLogin() end
 end)
