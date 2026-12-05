@@ -18,11 +18,12 @@ function UI.SetResizeBounds(frame, minWidth, minHeight, maxWidth, maxHeight)
     end
 end
 
+-- `text` may be a function, for a tooltip that shows the current state.
 function UI.Tooltip(widget, text)
     if not text then return end
     widget:HookScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetText(text, nil, nil, nil, nil, true)
+        GameTooltip:SetText(type(text) == "function" and text() or text, nil, nil, nil, nil, true)
         GameTooltip:Show()
     end)
     widget:HookScript("OnLeave", GameTooltip_Hide)

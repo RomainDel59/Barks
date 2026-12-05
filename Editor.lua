@@ -406,7 +406,7 @@ local function BuildForm()
         LoadForm()
     end, L.GAME_EMOTE_TIP), 8)
 
-    form.tokenButton = Add(UI.Button(form, L.CHOOSE_EMOTE, 220), 10, 4)
+    form.tokenButton = Add(UI.Button(form, L.CHOOSE_EMOTE, 220, nil, L.CHOOSE_EMOTE_TIP), 10, 4)
     form.tokenButton:SetScript("OnClick", ns.Protect("reactions window", function(self)
         local selected = { state.draft.token }
         OpenChooser(self, TokenOptions(), selected, false, function()
@@ -471,7 +471,9 @@ local function BuildForm()
 
     local buttons = Add(CreateFrame("Frame", nil, form), 8)
     buttons:SetSize(FORM_WIDTH, 22)
-    form.save = UI.Button(buttons, L.ADD, 110, Save)
+    form.save = UI.Button(buttons, L.ADD, 110, Save, function()
+        return state.selected and L.SAVE_TIP or L.ADD_TIP
+    end)
     form.save:SetPoint("LEFT")
     form.new = UI.Button(buttons, L.NEW, 110, function() Select(nil) end, L.NEW_TIP)
     form.new:SetPoint("LEFT", form.save, "RIGHT", 8, 0)
@@ -527,7 +529,7 @@ local function Create()
             state.category = category
             Select(nil)
             Refresh()
-        end)
+        end, L["CAT_DESC_" .. category])
         if previous then
             button:SetPoint("LEFT", previous, "RIGHT", 4, 0)
         else
@@ -542,7 +544,7 @@ local function Create()
             state.kind = kind
             Select(nil)
             Refresh()
-        end)
+        end, L["REACTION_KIND_TIP_" .. kind])
         button:SetPoint("LEFT", previous, "RIGHT", i == 1 and 24 or 4, 0)
         frame.kindButtons[kind] = button
         previous = button
