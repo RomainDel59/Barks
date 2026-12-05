@@ -525,7 +525,7 @@ local function Create()
     frame.categoryButtons = {}
     local previous
     for _, category in ipairs(ns.CATEGORIES) do
-        local button = UI.Button(frame, ns.CategoryName(category), 118, function()
+        local button = UI.Button(frame, ns.CategoryName(category), 104, function()
             state.category = category
             Select(nil)
             Refresh()

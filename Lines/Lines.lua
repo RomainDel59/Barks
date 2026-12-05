@@ -23,6 +23,14 @@
 -- keeps %t outside braces, and is left out when the target is not named.
 -- Written emotes follow the same rule. Game emotes (tokens) always face the
 -- target, as they do when the player types them.
+--
+-- Two lists tell Barks when another player thanks the character:
+--   thankWords  = { "thanks", ... }     words of thanks, in lower case, found
+--                                       as whole words in /say or whispers
+--   thankEmotes = { "thanks you", ... } what the game writes, in lower case,
+--                                       when a player uses /thank on you
+-- Every language loaded adds its own, so that thanks written in English are
+-- also understood on a client in another language.
 
 local _, ns = ...
 
@@ -85,4 +93,35 @@ function ns.BuiltinEmotes(category)
         cache[key] = Flatten(emotes[category])
     end
     return cache[key]
+end
+
+local function Collect(key)
+    local found = {}
+    for _, data in pairs(ns.lineData) do
+        for _, item in ipairs(data[key] or {}) do found[#found + 1] = item end
+    end
+    return found
+end
+
+local thankWords
+
+-- Whether `text`, said or whispered, holds a word of thanks.
+function ns.SaysThanks(text)
+    if not thankWords then
+        thankWords = {}
+        for _, word in ipairs(Collect("thankWords")) do thankWords[word] = true end
+    end
+    for word in text:lower():gmatch("%w+") do
+        if thankWords[word] then return true end
+    end
+    return false
+end
+
+-- Whether `text`, an emote of the game, thanks the player.
+function ns.EmoteThanksMe(text)
+    text = text:lower()
+    for _, phrase in ipairs(Collect("thankEmotes")) do
+        if text:find(phrase, 1, true) then return true end
+    end
+    return false
 end

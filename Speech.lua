@@ -3,7 +3,8 @@
 -- Outside instances, the game only lets an addon /say or /yell from inside a
 -- key press or a mouse click made by the player (a "hardware event").
 -- Battle cries, blessings and heals come from the player's own button presses,
--- so they are sent at once. Thanks are a reaction to someone else's spell:
+-- so they are sent at once. Thanks, and replies to thanks, are a reaction to
+-- someone else's spell or words:
 -- whispers go out at once, as whispers are not restricted, while /say waits in
 -- a queue for the player's next key press or click, and is dropped if none
 -- comes soon enough, so that a thank-you never arrives a minute late.
@@ -74,6 +75,7 @@ end
 --   target    name to put in place of %t
 --   whisperTo full name to whisper to, when the channel is a whisper
 --   unit      unit the emote is aimed at
+--   channel   channel to use instead of the category's one
 --   hardware  true when called from a key press or click
 --   force     true to ignore the chance, the cooldown and the on/off switches
 -- Returns true when something was said.
@@ -115,7 +117,7 @@ function ns.Speak(category, context)
         end
     end
 
-    local channel = settings.channel
+    local channel = context.channel or settings.channel
     if channel == "WHISPER" and not context.whisperTo then channel = "SAY" end
     messages[#messages + 1] = { text = text, channel = channel, target = channel == "WHISPER" and context.whisperTo or nil }
 

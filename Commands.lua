@@ -8,6 +8,7 @@ local ALIASES = {
     thanks = "thanks", thank = "thanks", merci = "thanks",
     blessing = "blessing", bless = "blessing", benediction = "blessing", ["bénédiction"] = "blessing",
     heal = "heal", healing = "heal", soin = "heal", soins = "heal",
+    welcome = "welcome", politeness = "welcome", politesse = "welcome",
 }
 
 local function Category(word)

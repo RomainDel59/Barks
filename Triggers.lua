@@ -3,7 +3,9 @@
 -- Battle cries, blessings and heals start from the player's action buttons:
 -- a hook on UseAction runs inside the key press or click, which is what lets
 -- the line be said at once. Thanks start when a buff cast by another player
--- appears on the player (UNIT_AURA).
+-- appears on the player (UNIT_AURA). Replies to thanks start when a player the
+-- character just buffed or healed thanks them, in /say, in a whisper or with
+-- the game's /thank: only then, so that an ordinary conversation is left alone.
 --
 -- The game does not let addons read the combat log, and Barks does not keep a
 -- list of spells: whether a friendly spell is a blessing or a heal is learned
@@ -25,12 +27,15 @@ local AUTO_ATTACKS = {
     [5019] = true,  -- Shoot (wands)
 }
 
-local THANKS_PER_PLAYER = 300  -- seconds before the same player is thanked again
+local PER_PLAYER = 300         -- seconds before the same player is thanked, or answered, again
+local HELP_MEMORY = 60         -- seconds a player the character helped may thank them
 local LEARN_DELAY = 0.5        -- seconds between the end of a cast and the look at its target
 local CAST_LIFETIME = 15       -- seconds a pressed spell may take to be cast
 
 local fightCried = false   -- whether this fight already had its battle cry roll
 local thanked = {}         -- source GUID -> time of the last thanks
+local helped = {}          -- GUID -> time the player last buffed or healed them
+local welcomed = {}        -- GUID -> time of the last reply to their thanks
 local watched = {}         -- spell ID -> the cast being learned, see WatchCast
 
 local NotSecret = ns.NotSecret
@@ -159,6 +164,17 @@ local function OnOffensiveAction(spellID, unit)
     ns.Speak("battlecry", { target = ShortName(unit, true), unit = unit, hardware = true })
 end
 
+-- Remembers that the player just buffed or healed `unit`, who may thank them.
+local function NoteHelped(unit)
+    local guid = NotSecret(UnitGUID(unit))
+    if not guid then return end
+    local now = GetTime()
+    for other, time in pairs(helped) do
+        if now - time > HELP_MEMORY then helped[other] = nil end
+    end
+    helped[guid] = now
+end
+
 local function OnFriendlyAction(spellID, unit)
     local spellName = ns.SpellName(spellID)
     if not unit then
@@ -174,12 +190,17 @@ local function OnFriendlyAction(spellID, unit)
         return
     end
     local kind = ns.SpellKind(spellName)
-    if kind ~= "blessing" and kind ~= "heal" then
-        Log.Debug("%s: %s", tostring(spellName), kind and ("set to " .. kind) or "not learned yet, Barks learns it from this cast")
+    if kind == "ignore" then
+        Log.Debug("%s: set to ignore", tostring(spellName))
         return
     end
     if not ns.JustCast(spellID) then
         Log.Debug("%s did not start (out of range, cooldown, no resource...)", tostring(spellName))
+        return
+    end
+    NoteHelped(unit)
+    if kind ~= "blessing" and kind ~= "heal" then
+        Log.Debug("%s: not learned yet, Barks learns it from this cast", tostring(spellName))
         return
     end
     ns.Speak(kind, {
@@ -248,7 +269,7 @@ local function OnBuffReceived(aura)
         return
     end
     local now = GetTime()
-    if thanked[guid] and now - thanked[guid] < THANKS_PER_PLAYER then
+    if thanked[guid] and now - thanked[guid] < PER_PLAYER then
         Log.Debug("Thanks skipped: %s already thanked %ds ago", name, now - thanked[guid])
         return
     end
@@ -285,6 +306,54 @@ ns.On("UNIT_AURA", function(unit, info)
         end
     end
 end)
+
+------------------------------------------------------------------------------
+-- Replies to thanks from players the character just helped
+------------------------------------------------------------------------------
+
+-- `how` is "say", "whisper" or "emote". A reply to a whisper is whispered.
+-- Two players with Barks who helped each other answer each other's thanks
+-- once, then the per-player wait stops the exchange.
+local function OnThanked(how, text, sender, guid)
+    text, sender, guid = NotSecret(text), NotSecret(sender), NotSecret(guid)
+    if not ns.db or type(text) ~= "string" or type(sender) ~= "string" or not guid then return end
+    local now = GetTime()
+    if not helped[guid] or now - helped[guid] > HELP_MEMORY then return end
+    if how == "emote" then
+        if not ns.EmoteThanksMe(text) then
+            Log.Debug("Emote from %s, not taken for thanks: %s", sender, text)
+            return
+        end
+    elseif not ns.SaysThanks(text) then
+        return
+    end
+    if welcomed[guid] and now - welcomed[guid] < PER_PLAYER then
+        Log.Debug("Reply skipped: %s already answered %ds ago", sender, now - welcomed[guid])
+        return
+    end
+    if not ns.db.enabled then return end
+    Log.Debug("Thanked by %s (%s)", sender, how)
+    local unit = UnitTokenFromGUID and NotSecret(UnitTokenFromGUID(guid))
+    if ns.Speak("welcome", {
+        target = ShortName(sender),
+        whisperTo = sender,
+        channel = how == "whisper" and "WHISPER" or nil,
+        unit = unit or "none",
+        hardware = false,
+    }) then
+        welcomed[guid] = now
+    end
+end
+
+local function OnChat(how)
+    -- The sender's GUID is the 12th argument of chat events.
+    return function(text, sender, _, _, _, _, _, _, _, _, _, guid)
+        OnThanked(how, text, sender, guid)
+    end
+end
+ns.On("CHAT_MSG_SAY", OnChat("say"))
+ns.On("CHAT_MSG_WHISPER", OnChat("whisper"))
+ns.On("CHAT_MSG_TEXT_EMOTE", OnChat("emote"))
 
 ------------------------------------------------------------------------------
 -- Actions the game refused
