@@ -37,7 +37,9 @@ local CAST_LIFETIME = 15       -- seconds a pressed spell may take to be cast
 
 local fightCried = false   -- whether this fight already had its battle cry roll
 local thanked = {}         -- source GUID -> time of the last thanks
-local helped = {}          -- GUID -> time the player last buffed or healed them
+local helped = {}          -- short name -> time the player last buffed or healed them
+local pendingHelp          -- the friendly spell just pressed, see NoteHelped
+local lastSent             -- the last spell the game sent, see UNIT_SPELLCAST_SENT
 local welcomed = {}        -- GUID -> time of the last reply to their thanks
 local watched = {}         -- spell ID -> the cast being learned, see WatchCast
 local described = {}       -- spell name -> true once its description was logged
@@ -177,16 +179,47 @@ local function OnOffensiveAction(spellID, unit)
     ns.Speak("battlecry", { target = ShortName(unit, true), unit = unit, hardware = true })
 end
 
--- Remembers that the player just buffed or healed `unit`, who may thank them.
-local function NoteHelped(unit)
-    local guid = NotSecret(UnitGUID(unit))
-    if not guid then return end
+local function Helped(name)
+    if not name then return end
     local now = GetTime()
     for other, time in pairs(helped) do
         if now - time > HELP_MEMORY then helped[other] = nil end
     end
-    helped[guid] = now
+    helped[name] = now
 end
+
+-- Remembers who the player just buffed or healed, who may thank them. The
+-- spell may go to someone else than the unit pressed for (a macro, a click on
+-- a group frame): the game names who it goes to when it sends it, which may
+-- come before or after the press is handled here. Until then, or when the
+-- game keeps that name secret, the unit pressed for stands in.
+local function NoteHelped(spellID, unit)
+    local name = ShortName(unit, true)
+    if lastSent and lastSent.spellID == spellID and GetTime() - lastSent.time < 1 then
+        name = lastSent.target or name
+        lastSent = nil
+    else
+        pendingHelp = { spellID = spellID, name = name, time = GetTime() }
+    end
+    Helped(name)
+end
+
+ns.On("UNIT_SPELLCAST_SENT", function(unit, target, _, spellID)
+    if unit ~= "player" then return end
+    spellID, target = NotSecret(spellID), NotSecret(target)
+    target = type(target) == "string" and target ~= "" and ShortName(target) or nil
+    local pending = pendingHelp
+    pendingHelp = nil
+    if pending and pending.spellID == spellID and GetTime() - pending.time < 1 then
+        if target and target ~= pending.name then
+            if pending.name then helped[pending.name] = nil end
+            Helped(target)
+            Log.Debug("%s went to %s, not to %s", tostring(ns.SpellName(spellID)), target, tostring(pending.name))
+        end
+    else
+        lastSent = { spellID = spellID, target = target, time = GetTime() }
+    end
+end)
 
 local function OnFriendlyAction(spellID, unit)
     local spellName = ns.SpellName(spellID)
@@ -211,7 +244,7 @@ local function OnFriendlyAction(spellID, unit)
         Log.Debug("%s did not start (out of range, cooldown, no resource...)", tostring(spellName))
         return
     end
-    NoteHelped(unit)
+    NoteHelped(spellID, unit)
     if kind ~= "blessing" and kind ~= "heal" then
         Log.Debug("%s: not learned yet, Barks learns it from this cast", tostring(spellName))
         return
@@ -331,7 +364,8 @@ local function OnThanked(how, text, sender, guid)
     text, sender, guid = NotSecret(text), NotSecret(sender), NotSecret(guid)
     if not ns.db or type(text) ~= "string" or type(sender) ~= "string" or not guid then return end
     local now = GetTime()
-    if not helped[guid] or now - helped[guid] > HELP_MEMORY then return end
+    local name = ShortName(sender)
+    if not name or not helped[name] or now - helped[name] > HELP_MEMORY then return end
     if how == "emote" then
         if not ns.EmoteThanksMe(text) then
             Log.Debug("Emote from %s, not taken for thanks: %s", sender, text)
