@@ -52,7 +52,7 @@ An option chooses whether your lines and written emotes say your target's name. 
 
 ### No spell lists
 
-Barks does not need to know your spells. Any harmful spell or auto-attack opens a fight. Whether a friendly spell is a blessing or a heal, Barks learns the first time you cast it, by looking at its target right after: a spell that raised its health is a heal, a spell that left your buff on it is a blessing. Spells that only affect you, such as seals, are left aside. A heal over time cast on someone at full health may therefore be taken for a blessing until it is seen healing; you can correct it with `/barks learn`. In combat and in instances the game sometimes hides this information, and Barks then waits for a later cast.
+Barks does not need to know your spells. Any harmful spell or auto-attack opens a fight. Whether a friendly spell is a blessing or a heal, Barks learns the first time you cast it: a spell whose description says that it heals is a heal; otherwise Barks looks at its target right after, and a spell that left your buff on it is a blessing. Spells that only affect you, such as seals, are left aside. If Barks ever gets a spell wrong, you can correct it with `/barks learn`. In combat and in instances the game sometimes hides this information, and Barks then waits for a later cast.
 
 ### Who gets thanked
 

@@ -9,9 +9,11 @@
 --
 -- The game does not let addons read the combat log, and Barks does not keep a
 -- list of spells: whether a friendly spell is a blessing or a heal is learned
--- the first time the player casts it, by looking at its target just after the
--- cast. A spell that raised the target's health is a heal; one that left a
--- buff from the player on it is a blessing.
+-- the first time the player casts it. A spell whose description says that it
+-- heals is a heal. Otherwise Barks looks at the target just after the cast:
+-- a spell that raised the target's health is a heal (when the game shows it,
+-- which it seldom does); one that left a buff from the player on it is a
+-- blessing.
 --
 -- In combat or in instances, the game may hand addons some values as secrets,
 -- which cannot be read, or refuse to show them at all: Barks then treats them
@@ -37,6 +39,7 @@ local thanked = {}         -- source GUID -> time of the last thanks
 local helped = {}          -- GUID -> time the player last buffed or healed them
 local welcomed = {}        -- GUID -> time of the last reply to their thanks
 local watched = {}         -- spell ID -> the cast being learned, see WatchCast
+local described = {}       -- spell name -> true once its description was logged
 
 local NotSecret = ns.NotSecret
 
@@ -101,6 +104,15 @@ end
 local function WatchCast(spellID, unit)
     local spellName = ns.SpellName(spellID)
     if not spellName or ns.SpellKind(spellName) == "heal" or ns.db.overrides[spellName] then return end
+    local description = ns.SpellDescription(spellID)
+    if description and ns.DescribesHeal(description) then
+        Learn(spellName, "heal")
+        return
+    end
+    if not described[spellName] and not ns.db.learned[spellName] then
+        described[spellName] = true
+        Log.Debug("%s: its description does not say it heals: %s", spellName, tostring(description))
+    end
     if not unit then
         unit = (UnitExists("target") and UnitCanAssist("player", "target")) and "target" or "player"
     end

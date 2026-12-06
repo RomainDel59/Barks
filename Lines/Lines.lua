@@ -31,6 +31,12 @@
 --                                       when a player uses /thank on you
 -- Every language loaded adds its own, so that thanks written in English are
 -- also understood on a client in another language.
+--
+--   healWords = { "%f[%a]heals?%f[%A]", ... }  Lua patterns, in lower case,
+--                                             that find a heal in the
+--                                             description of a spell
+-- The game hides the health of players from addons, so a spell is known to
+-- heal by what its description says.
 
 local _, ns = ...
 
@@ -113,6 +119,15 @@ function ns.SaysThanks(text)
     end
     for word in text:lower():gmatch("%w+") do
         if thankWords[word] then return true end
+    end
+    return false
+end
+
+-- Whether `text`, the description of a spell, says that it heals.
+function ns.DescribesHeal(text)
+    text = text:lower()
+    for _, pattern in ipairs(Collect("healWords")) do
+        if text:find(pattern) then return true end
     end
     return false
 end

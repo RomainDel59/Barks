@@ -137,6 +137,16 @@ function ns.HasRange(spellID)
     return result and true or false
 end
 
+-- The spell's description, as its tooltip shows it, or nil.
+function ns.SpellDescription(spellID)
+    local describe = (C_Spell and C_Spell.GetSpellDescription) or GetSpellDescription
+    if not describe then return nil end
+    local ok, text = pcall(describe, spellID)
+    text = ok and NotSecret(text) or nil
+    if type(text) ~= "string" or text == "" then return nil end
+    return text
+end
+
 function ns.IsCurrent(spellID)
     if C_Spell and C_Spell.IsCurrentSpell then return Yes(C_Spell.IsCurrentSpell(spellID)) end
     return IsCurrentSpell and Yes(IsCurrentSpell(spellID)) or false
