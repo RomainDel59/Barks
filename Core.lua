@@ -7,7 +7,7 @@ local L = ns.L
 
 ns.ADDON_NAME = addonName
 
-ns.CATEGORIES = { "battlecry", "thanks", "blessing", "heal" }
+ns.CATEGORIES = { "battlecry", "thanks", "blessing", "heal", "welcome" }
 
 -- Channels each category may use. Whispering only makes sense when there is a
 -- player to whisper to, so battle cries cannot be whispered.
@@ -16,6 +16,7 @@ ns.CHANNELS = {
     thanks = { "SAY", "WHISPER" },
     blessing = { "SAY", "WHISPER" },
     heal = { "SAY", "WHISPER" },
+    welcome = { "SAY", "WHISPER" },
 }
 
 local DEFAULTS = {
@@ -30,18 +31,21 @@ local DEFAULTS = {
         thanks = { enabled = true, chance = 100, channel = "SAY", emote = false, cooldown = 10 },
         blessing = { enabled = true, chance = 50, channel = "SAY", emote = false, cooldown = 30 },
         heal = { enabled = true, chance = 20, channel = "SAY", emote = false, cooldown = 30 },
+        welcome = { enabled = true, chance = 100, channel = "SAY", emote = false, cooldown = 10 },
     },
-    custom = { battlecry = {}, thanks = {}, blessing = {}, heal = {} },          -- the player's own lines
-    customEmotes = { battlecry = {}, thanks = {}, blessing = {}, heal = {} },    -- the player's own emotes
+    custom = { battlecry = {}, thanks = {}, blessing = {}, heal = {}, welcome = {} },        -- the player's own lines
+    customEmotes = { battlecry = {}, thanks = {}, blessing = {}, heal = {}, welcome = {} },  -- the player's own emotes
     -- Built-in reactions the player removed, by text (or "token:" .. token)
     removed = {
         battlecry = { lines = {}, emotes = {} }, thanks = { lines = {}, emotes = {} },
         blessing = { lines = {}, emotes = {} }, heal = { lines = {}, emotes = {} },
+        welcome = { lines = {}, emotes = {} },
     },
     -- Kinds whose built-in reactions the player removed altogether, later ones included
     builtinOff = {
         battlecry = { lines = false, emotes = false }, thanks = { lines = false, emotes = false },
         blessing = { lines = false, emotes = false }, heal = { lines = false, emotes = false },
+        welcome = { lines = false, emotes = false },
     },
     window = {},         -- position and size of the reactions window
     log = {},            -- the journal kept by Log.lua
@@ -99,48 +103,87 @@ function ns.SpellName(spellID)
     return (GetSpellInfo(spellID))
 end
 
+-- Wrappers below read what the game says about the player's spells. In
+-- combat, the game may keep any of it secret: a secret answer reads as nil,
+-- the same as a client that does not know.
+local NotSecret = ns.NotSecret
+
+-- Whether the game says yes: a true answer that is not secret.
+local function Yes(answer)
+    return NotSecret(answer) and true or false
+end
+
 function ns.IsHelpful(spellID)
-    if C_Spell and C_Spell.IsSpellHelpful then return C_Spell.IsSpellHelpful(spellID) and true or false end
+    if C_Spell and C_Spell.IsSpellHelpful then return Yes(C_Spell.IsSpellHelpful(spellID)) end
     local name = ns.SpellName(spellID)
-    return name and IsHelpfulSpell and IsHelpfulSpell(name) and true or false
+    return name and IsHelpfulSpell and Yes(IsHelpfulSpell(name)) or false
 end
 
 function ns.IsHarmful(spellID)
-    if C_Spell and C_Spell.IsSpellHarmful then return C_Spell.IsSpellHarmful(spellID) and true or false end
+    if C_Spell and C_Spell.IsSpellHarmful then return Yes(C_Spell.IsSpellHarmful(spellID)) end
     local name = ns.SpellName(spellID)
-    return name and IsHarmfulSpell and IsHarmfulSpell(name) and true or false
+    return name and IsHarmfulSpell and Yes(IsHarmfulSpell(name)) or false
+end
+
+-- Whether the spell can be cast on someone else: spells that only affect
+-- the caster, such as seals, have no range. True when the client cannot tell.
+function ns.HasRange(spellID)
+    local hasRange = (C_Spell and C_Spell.SpellHasRange) or SpellHasRange
+    if not hasRange then return true end
+    local ok, result = pcall(hasRange, spellID)
+    if not ok then return true end
+    result = NotSecret(result)
+    if result == nil then return true end
+    return result and true or false
+end
+
+-- The spell's description, as its tooltip shows it, or nil.
+function ns.SpellDescription(spellID)
+    local describe = (C_Spell and C_Spell.GetSpellDescription) or GetSpellDescription
+    if not describe then return nil end
+    local ok, text = pcall(describe, spellID)
+    text = ok and NotSecret(text) or nil
+    if type(text) ~= "string" or text == "" then return nil end
+    return text
 end
 
 function ns.IsCurrent(spellID)
-    if C_Spell and C_Spell.IsCurrentSpell then return C_Spell.IsCurrentSpell(spellID) and true or false end
-    return IsCurrentSpell and IsCurrentSpell(spellID) and true or false
+    if C_Spell and C_Spell.IsCurrentSpell then return Yes(C_Spell.IsCurrentSpell(spellID)) end
+    return IsCurrentSpell and Yes(IsCurrentSpell(spellID)) or false
 end
 
 -- Returns the start time and duration of the spell's cooldown (or of the
--- global cooldown it triggered).
+-- global cooldown it triggered), or nil when the game keeps them secret.
 function ns.Cooldown(spellID)
+    local start, duration
     if C_Spell and C_Spell.GetSpellCooldown then
         local info = C_Spell.GetSpellCooldown(spellID)
-        if info then return info.startTime or 0, info.duration or 0 end
-        return 0, 0
+        if not info then return 0, 0 end
+        start, duration = info.startTime, info.duration
+    else
+        start, duration = GetSpellCooldown(spellID)
     end
-    local start, duration = GetSpellCooldown(spellID)
+    if (start ~= nil and NotSecret(start) == nil) or (duration ~= nil and NotSecret(duration) == nil) then
+        return nil
+    end
     return start or 0, duration or 0
 end
 
 -- Whether pressing a button for this spell has just started it: it is being
 -- cast, it is queued or toggled on, or its cooldown started this instant.
 -- A press that failed (out of range, not enough mana, still on cooldown)
--- matches none of these.
+-- matches none of these. When the game keeps the answer secret, the spell
+-- counts as not started, so that nothing is said for a cast that failed.
 function ns.JustCast(spellID)
     if ns.IsCurrent(spellID) then return true end
     local name = ns.SpellName(spellID)
     if name then
-        local casting = UnitCastingInfo("player")
-        local channeling = UnitChannelInfo("player")
+        local casting = NotSecret(UnitCastingInfo("player"))
+        local channeling = NotSecret(UnitChannelInfo("player"))
         if casting == name or channeling == name then return true end
     end
     local start, duration = ns.Cooldown(spellID)
+    if not start then return false end
     return duration > 0 and (GetTime() - start) < 0.3
 end
 

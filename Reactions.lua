@@ -22,7 +22,7 @@ local ALIASES = { undead = "Scourge", forsaken = "Scourge" }
 -- target, as they do when the player types them.
 ns.EMOTE_TOKENS = {
     "APPLAUD", "BOW", "CHARGE", "CHEER", "CLAP", "FLEX", "GLARE", "GREET", "HAIL",
-    "KNEEL", "NOD", "PRAY", "ROAR", "SALUTE", "SMILE", "THANK", "WAVE",
+    "KNEEL", "NOD", "PRAY", "ROAR", "SALUTE", "SMILE", "THANK", "WAVE", "WELCOME",
 }
 
 -- The longest text the chat accepts.

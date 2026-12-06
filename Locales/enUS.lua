@@ -11,11 +11,13 @@ L.CAT_battlecry = "Battle cries"
 L.CAT_thanks = "Thanks"
 L.CAT_blessing = "Blessings"
 L.CAT_heal = "Healing"
+L.CAT_welcome = "Politeness"
 
 L.CAT_DESC_battlecry = "At the first attack of a fight."
 L.CAT_DESC_thanks = "When another player buffs you."
 L.CAT_DESC_blessing = "When you buff another player."
 L.CAT_DESC_heal = "When you heal another player."
+L.CAT_DESC_welcome = "When a player you just buffed or healed thanks you."
 
 -- Chat channels
 L.CHANNEL_SAY = "Say"
@@ -197,6 +199,7 @@ L.EMOTE_SALUTE = "Salute"
 L.EMOTE_SMILE = "Smile"
 L.EMOTE_THANK = "Thank"
 L.EMOTE_WAVE = "Wave"
+L.EMOTE_WELCOME = "Welcome"
 
 L.HELP = {
     "/barks - open the options",
@@ -213,5 +216,5 @@ L.HELP = {
     "/barks forget <spell name> - forget what Barks knows about a spell",
     "/barks log [count | clear] - show the last entries of the journal, or clear it",
     "/barks debug - turn the debug mode on or off: every decision is shown and kept in the journal",
-    "Categories: battlecry, thanks, blessing, heal",
+    "Categories: battlecry, thanks, blessing, heal, welcome",
 }

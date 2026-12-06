@@ -21,7 +21,7 @@ mklink /D "<game folder>\Interface\AddOns\Barks" "<working copy>"
 Barks speaks English by default and ships with French. A translation has two parts:
 
 - `Locales/<locale>.lua`: the interface (options, messages, help). Copy `Locales/frFR.lua`, change the locale code on its first line and translate the strings. A string left out falls back to English.
-- `Lines/<locale>.lua`: the lines themselves. They are not a translation of the English ones: write lines that sound natural in your language, with its own references. The format is described at the top of `Lines/Lines.lua`.
+- `Lines/<locale>.lua`: the lines themselves. They are not a translation of the English ones: write lines that sound natural in your language, with its own references. The format is described at the top of `Lines/Lines.lua`. The same file lists the words of thanks of your language, the text the game shows when a player uses `/thank` or `/bow` on you, and the words that tell a heal in the description of a spell, so that Barks can tell when someone thanks the character and which spells heal.
 
 Add both files to `Barks.toc`, after the English ones. A language without its own lines uses the English lines.
 

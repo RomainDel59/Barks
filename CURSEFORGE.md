@@ -2,7 +2,7 @@
 
 *Every hero has something to say.*
 
-Barks makes your character speak up on their own, the way characters do in games: a battle cry as a fight begins, a word of thanks when a stranger buffs you, a blessing as you buff someone, a few words of comfort as you heal them.
+Barks makes your character speak up on their own, the way characters do in games: a battle cry as a fight begins, a word of thanks when a stranger buffs you, a blessing as you buff someone, a few words of comfort as you heal them, a polite answer when they thank you.
 
 In game development, these short, spontaneous lines are called *barks*. Barks is made for **World of Warcraft: Forever**, and speaks **English** and **French**.
 
@@ -14,6 +14,7 @@ In game development, these short, spontaneous lines are called *barks*. Barks is
 | Thanks | When another player buffs you | /say or whisper |
 | Blessings | When you buff another player | /say or whisper |
 | Healing words | When you heal another player | /say or whisper |
+| Politeness | When a player you just buffed or healed thanks you | /say or whisper |
 
 Each kind of reaction has its own chance to trigger, chat channel and cooldown, and can come with an emote. Barks avoids repeating what it said recently.
 
@@ -43,7 +44,9 @@ Some players like to say *"Thank you, Arthas!"*, others prefer a plain *"Thank y
 
 Barks does not need a list of your spells: it recognizes your blessings and heals by itself the first time you cast them. If it ever gets one wrong, `/barks learn` corrects it.
 
-Outside instances, the game only lets an addon speak aloud right after a key press or a click. Thanks said in /say therefore wait for your next action, and are dropped if none comes within a few seconds; whispered thanks are sent at once.
+Barks only answers the thanks of a player you just buffed or healed, whether they say it, whisper it or use `/thank` or `/bow` on you: it never butts into an ordinary conversation, and answers each player at most once every few minutes.
+
+Outside instances, the game only lets an addon speak aloud right after a key press or a click. Thanks and answers said in /say therefore wait for your next action, and are dropped if none comes within a few seconds; whispered thanks are sent at once.
 
 To thank a stranger, Barks has to know who buffed you, and the game only tells it for your target, your group, or a player whose nameplate is shown: turn on friendly nameplates to thank more people.
 
