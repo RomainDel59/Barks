@@ -28,7 +28,8 @@
 --   thankWords  = { "thanks", ... }     words of thanks, in lower case, found
 --                                       as whole words in /say or whispers
 --   thankEmotes = { "thanks you", ... } what the game writes, in lower case,
---                                       when a player uses /thank on you
+--                                       when a player uses /thank or /bow
+--                                       on you
 -- Every language loaded adds its own, so that thanks written in English are
 -- also understood on a client in another language.
 --

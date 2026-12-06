@@ -60,7 +60,7 @@ Barks thanks a player when one of their buffs appears on you. The game only tell
 
 ### Answering thanks
 
-Barks answers a thank-you only from a player you buffed or healed in the last minute, so that it never butts into an ordinary conversation. It recognizes their thanks in `/say`, in a whisper, which it answers by whisper, or as the game's `/thank` aimed at you. Thanks are recognized in English and in the language of your game. Each player is answered at most once every five minutes, so that two players with Barks who helped each other do not thank each other endlessly.
+Barks answers a thank-you only from a player you buffed or healed in the last minute, so that it never butts into an ordinary conversation. It recognizes their thanks in `/say`, in a whisper, which it answers by whisper, or as the game's `/thank` or `/bow` aimed at you. Thanks are recognized in English and in the language of your game. Each player is answered at most once every five minutes, so that two players with Barks who helped each other do not thank each other endlessly.
 
 ### Why some lines wait for a key press
 

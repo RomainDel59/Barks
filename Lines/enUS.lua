@@ -818,7 +818,7 @@ ns.RegisterLines("enUS", {
     ------------------------------------------------------------------------
     -- Telling when another player thanks the character, see Lines.lua.
     thankWords = { "thanks", "thank", "thx", "thnx", "thanx", "ty", "tyvm", "tyty", "cheers" },
-    thankEmotes = { "thanks you" },
+    thankEmotes = { "thanks you", "bows before you" },
     healWords = { "%f[%a]heals?%f[%A]", "%f[%a]healing [%a ]*for%f[%A]" },
 
     ------------------------------------------------------------------------

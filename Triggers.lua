@@ -5,7 +5,8 @@
 -- the line be said at once. Thanks start when a buff cast by another player
 -- appears on the player (UNIT_AURA). Replies to thanks start when a player the
 -- character just buffed or healed thanks them, in /say, in a whisper or with
--- the game's /thank: only then, so that an ordinary conversation is left alone.
+-- the game's /thank or /bow: only then, so that an ordinary conversation is
+-- left alone.
 --
 -- The game does not let addons read the combat log, and Barks does not keep a
 -- list of spells: whether a friendly spell is a blessing or a heal is learned

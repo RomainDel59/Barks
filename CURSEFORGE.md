@@ -44,7 +44,7 @@ Some players like to say *"Thank you, Arthas!"*, others prefer a plain *"Thank y
 
 Barks does not need a list of your spells: it recognizes your blessings and heals by itself the first time you cast them. If it ever gets one wrong, `/barks learn` corrects it.
 
-Barks only answers the thanks of a player you just buffed or healed, whether they say it, whisper it or use `/thank` on you: it never butts into an ordinary conversation, and answers each player at most once every few minutes.
+Barks only answers the thanks of a player you just buffed or healed, whether they say it, whisper it or use `/thank` or `/bow` on you: it never butts into an ordinary conversation, and answers each player at most once every few minutes.
 
 Outside instances, the game only lets an addon speak aloud right after a key press or a click. Thanks and answers said in /say therefore wait for your next action, and are dropped if none comes within a few seconds; whispered thanks are sent at once.
 
