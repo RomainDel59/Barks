@@ -70,7 +70,8 @@ function ns.Flush()
     end
 end
 
--- Speaks a line of `category`, if the dice and the cooldown allow it.
+-- Speaks a line of `category`, with its emote, or performs only an emote when
+-- the category's channel is "NONE", if the dice and the cooldown allow it.
 -- context fields:
 --   target    name to put in place of %t
 --   whisperTo full name to whisper to, when the channel is a whisper
@@ -100,28 +101,41 @@ function ns.Speak(category, context)
         end
     end
 
-    local text = ns.PickLine(category, context.target)
-    if not text then
-        Log.Debug("%s: no line fits this character and target", category)
-        return false
+    -- With the "NONE" channel, the character only performs an emote, whatever
+    -- the channel the caller asked for and whether the Emote box is checked.
+    local emoteOnly = settings.channel == "NONE"
+    local text
+    if not emoteOnly then
+        text = ns.PickLine(category, context.target)
+        if not text then
+            Log.Debug("%s: no line fits this character and target", category)
+            return false
+        end
     end
-    lastSpoken[category] = GetTime()
 
     local messages = {}
-    if settings.emote then
+    if emoteOnly or settings.emote then
         local emote = ns.PickEmote(category, context.target)
         if emote and emote.token then
             messages[#messages + 1] = { token = emote.token, unit = context.unit }
         elseif emote then
             messages[#messages + 1] = { text = emote.text, channel = "EMOTE" }
+        elseif emoteOnly then
+            Log.Debug("%s: no emote fits this character and target", category)
+            return false
         end
     end
+    lastSpoken[category] = GetTime()
 
-    local channel = context.channel or settings.channel
-    if channel == "WHISPER" and not context.whisperTo then channel = "SAY" end
-    messages[#messages + 1] = { text = text, channel = channel, target = channel == "WHISPER" and context.whisperTo or nil }
-
-    Log.Debug("%s in %s%s: %s", category, channel, messages[1].token and (" with emote " .. messages[1].token) or "", text)
+    if emoteOnly then
+        local emote = messages[1]
+        Log.Debug("%s, emote only: %s", category, emote.token or emote.text)
+    else
+        local channel = context.channel or settings.channel
+        if channel == "WHISPER" and not context.whisperTo then channel = "SAY" end
+        messages[#messages + 1] = { text = text, channel = channel, target = channel == "WHISPER" and context.whisperTo or nil }
+        Log.Debug("%s in %s%s: %s", category, channel, messages[1].token and (" with emote " .. messages[1].token) or "", text)
+    end
     ns.Deliver(messages, context.hardware)
     return true
 end

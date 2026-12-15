@@ -85,6 +85,7 @@ local CHANNEL_LABELS = {
     SAY = L.CHANNEL_SAY,
     YELL = L.CHANNEL_YELL,
     WHISPER = L.CHANNEL_WHISPER,
+    NONE = L.CHANNEL_NONE,
 }
 
 -- The channel tooltip: what each channel of the category means, the
@@ -126,16 +127,24 @@ local function CategoryRow(parent, category, y)
         0, 100, 5, Percent, L.CHANCE_TIP)
     chance:SetPoint("TOPLEFT", COLUMNS.chance, y + 2)
 
-    local channel = Cycler(parent, ns.CHANNELS[category], CHANNEL_LABELS,
-        function() return settings().channel end,
-        function(v) settings().channel = v end,
-        ChannelTip(category, function() return settings().channel end))
-    channel:SetPoint("TOPLEFT", COLUMNS.channel, y + 2)
-
+    -- With the "NONE" channel, the emote is always performed: its box is then
+    -- shown checked and cannot be changed.
     local emote = CheckBox(parent, nil, L.EMOTE_TIP,
         function() return settings().emote end,
         function(v) settings().emote = v end)
     emote:SetPoint("TOPLEFT", COLUMNS.emote, y + 4)
+    local function ShowEmote()
+        local emoteOnly = settings().channel == "NONE"
+        emote:SetChecked(emoteOnly or settings().emote)
+        emote:SetEnabled(not emoteOnly)
+    end
+    refreshers[#refreshers + 1] = ShowEmote
+
+    local channel = Cycler(parent, ns.CHANNELS[category], CHANNEL_LABELS,
+        function() return settings().channel end,
+        function(v) settings().channel = v ShowEmote() end,
+        ChannelTip(category, function() return settings().channel end))
+    channel:SetPoint("TOPLEFT", COLUMNS.channel, y + 2)
 
     local cooldown = Stepper(parent,
         function() return settings().cooldown end,

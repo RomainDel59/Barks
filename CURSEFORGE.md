@@ -16,7 +16,7 @@ In game development, these short, spontaneous lines are called *barks*. Barks is
 | Healing words | When you heal another player | /say or whisper |
 | Politeness | When a player you just buffed or healed thanks you | /say or whisper |
 
-Each kind of reaction has its own chance to trigger, chat channel and cooldown, and can come with an emote. Barks avoids repeating what it said recently.
+Each kind of reaction has its own chance to trigger, chat channel and cooldown, and can come with an emote, or be an emote only, without a word. Barks avoids repeating what it said recently.
 
 ## Words that fit your character
 
@@ -62,3 +62,7 @@ If something does not work as expected, `/barks log` shows what Barks did, and `
 ## Feedback
 
 Barks is free software, released under the GNU General Public License v3.0 or later. Its source code, issue tracker and translation guide are on GitHub: https://github.com/RomainDel59/Barks
+
+## Thanking the author
+
+Barks is free. If you enjoy it, you can thank its author by sending some in-game gold to **Romanops Waldhari**, on the RP-PvE realm of WoW Forever.
