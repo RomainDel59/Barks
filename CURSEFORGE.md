@@ -62,3 +62,7 @@ If something does not work as expected, `/barks log` shows what Barks did, and `
 ## Feedback
 
 Barks is free software, released under the GNU General Public License v3.0 or later. Its source code, issue tracker and translation guide are on GitHub: https://github.com/RomainDel59/Barks
+
+## Thanking the author
+
+Barks is free. If you enjoy it, you can thank its author by sending some in-game gold to **Romanops Waldhari**, on the RP-PvE realm of WoW Forever.

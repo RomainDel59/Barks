@@ -122,6 +122,10 @@ The journal keeps its last 2000 entries in `WTF/Account/<account>/SavedVariables
 
 To deploy a working copy to the game or to translate Barks into your language, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Thanking the author
+
+Barks is free. If you enjoy it, you can thank its author by sending some in-game gold to **Romanops Waldhari**, on the RP-PvE realm of WoW Forever.
+
 ## License
 
 Barks is free software, released under the [GNU General Public License v3.0 or later](LICENSE). You may modify and share it, but any modified version you distribute must be released under the same license, with its source code.
