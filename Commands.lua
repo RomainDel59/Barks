@@ -19,17 +19,31 @@ local function Category(word)
     return category
 end
 
+-- Shows a few lines of `category`, or a few emotes when the category only
+-- performs emotes.
 function ns.Preview(category)
     ns.Print(L.PREVIEW:format(ns.CategoryName(category)))
+    local emoteOnly = ns.db.categories[category].channel == "NONE"
+    local target = ns.NotSecret(UnitName("target")) or UnitName("player")
     local any = false
     for _ = 1, 5 do
-        local text = ns.PickLine(category, ns.NotSecret(UnitName("target")) or UnitName("player"))
+        local text
+        if emoteOnly then
+            local emote = ns.PickEmote(category, target)
+            if emote and emote.token then
+                text = L.GAME_EMOTE_PREVIEW:format(L["EMOTE_" .. emote.token] or emote.token)
+            elseif emote then
+                text = UnitName("player") .. " " .. emote.text
+            end
+        else
+            text = ns.PickLine(category, target)
+        end
         if text then
             any = true
             DEFAULT_CHAT_FRAME:AddMessage("  |cffffffff" .. text .. "|r")
         end
     end
-    if not any then ns.Print(L.NO_LINE) end
+    if not any then ns.Print(emoteOnly and L.NO_EMOTE or L.NO_LINE) end
 end
 
 -- Reads "<category> [class=X] [race=Y] [faction=Z] [ref=yes] [token=BOW] <text>"
@@ -200,7 +214,7 @@ local function Say(word)
         hardware = true,
         force = true,
     })
-    if not said then ns.Print(L.NO_LINE) end
+    if not said then ns.Print(ns.db.categories[category].channel == "NONE" and L.NO_EMOTE or L.NO_LINE) end
 end
 
 local function Help()

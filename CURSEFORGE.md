@@ -16,7 +16,7 @@ In game development, these short, spontaneous lines are called *barks*. Barks is
 | Healing words | When you heal another player | /say or whisper |
 | Politeness | When a player you just buffed or healed thanks you | /say or whisper |
 
-Each kind of reaction has its own chance to trigger, chat channel and cooldown, and can come with an emote. Barks avoids repeating what it said recently.
+Each kind of reaction has its own chance to trigger, chat channel and cooldown, and can come with an emote, or be an emote only, without a word. Barks avoids repeating what it said recently.
 
 ## Words that fit your character
 

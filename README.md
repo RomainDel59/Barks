@@ -22,7 +22,7 @@ Barks speaks in five situations, each with its own category of lines:
 | Healing | When you heal another player | /say or whisper |
 | Politeness | When a player you just buffed or healed thanks you (see below) | /say or whisper |
 
-Each category has its own chance, channel, cooldown and an optional emote performed with the line.
+Each category has its own chance, channel, cooldown and an optional emote performed with the line. Its channel can also be *Emote only*: the character then performs one of the category's emotes, without a line.
 
 ### Lines that fit your character
 
@@ -64,7 +64,7 @@ Barks answers a thank-you only from a player you buffed or healed in the last mi
 
 ### Why some lines wait for a key press
 
-Outside instances, the game only lets an addon `/say` or `/yell` from inside a key press or a click made by the player. Battle cries, blessings and heals come from your own action buttons, so they are said at once. Thanks and replies to thanks are a reaction to someone else's spell or words: whispers are sent at once, while a line in `/say` waits for your next key press or click (moving counts) and is dropped if none comes within a few seconds.
+Outside instances, the game only lets an addon `/say` or `/yell` from inside a key press or a click made by the player. Battle cries, blessings and heals come from your own action buttons, so they are said at once. Thanks and replies to thanks are a reaction to someone else's spell or words: whispers are sent at once, while a line in `/say`, or an emote, waits for your next key press or click (moving counts) and is dropped if none comes within a few seconds.
 
 ## Installation
 

@@ -10,13 +10,14 @@ ns.ADDON_NAME = addonName
 ns.CATEGORIES = { "battlecry", "thanks", "blessing", "heal", "welcome" }
 
 -- Channels each category may use. Whispering only makes sense when there is a
--- player to whisper to, so battle cries cannot be whispered.
+-- player to whisper to, so battle cries cannot be whispered. "NONE" leaves the
+-- line out: the character only performs an emote.
 ns.CHANNELS = {
-    battlecry = { "SAY", "YELL" },
-    thanks = { "SAY", "WHISPER" },
-    blessing = { "SAY", "WHISPER" },
-    heal = { "SAY", "WHISPER" },
-    welcome = { "SAY", "WHISPER" },
+    battlecry = { "SAY", "YELL", "NONE" },
+    thanks = { "SAY", "WHISPER", "NONE" },
+    blessing = { "SAY", "WHISPER", "NONE" },
+    heal = { "SAY", "WHISPER", "NONE" },
+    welcome = { "SAY", "WHISPER", "NONE" },
 }
 
 local DEFAULTS = {
